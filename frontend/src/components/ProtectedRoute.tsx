@@ -4,15 +4,18 @@ import { navigate } from '../lib/navigation';
 import { isConfigured, resendConfirmation } from '../services/auth.service';
 import { readableError } from '../lib/errors';
 import { Notice, PortalLayout } from './PortalLayout';
+import { useEmailCooldown } from '../hooks/useEmailCooldown';
 
 export function ProtectedRoute({ children, staff = false, admin = false, loginPath = '/dang-nhap' }: { children: ReactNode; staff?: boolean; admin?: boolean; loginPath?: string }) {
   const auth = useAuth();
   const [message, setMessage] = useState('');
+  const [resending, setResending] = useState(false);
+  const cooldown = useEmailCooldown();
   useEffect(() => { if (isConfigured && !auth.loading && !auth.session) navigate(loginPath, true); }, [auth.loading, auth.session, loginPath]);
   if (!isConfigured) return <Unavailable />;
   if (auth.loading) return <div className="portal-loading" role="status">Đang tải tài khoản…</div>;
   if (!auth.session) return null;
-  if (!auth.session.user.email_confirmed_at) return <PortalLayout title="Vui lòng xác minh email"><Notice>Kiểm tra hộp thư và mở liên kết xác minh trước khi sử dụng chức năng tài khoản và đăng ký câu lạc bộ.</Notice>{message && <Notice>{message}</Notice>}<button className="p-btn" onClick={() => { void resendConfirmation(auth.session!.user.email!).then(() => setMessage('Đã yêu cầu gửi lại email xác minh.')).catch((err) => setMessage(readableError(err))); }}>Gửi lại email xác minh</button></PortalLayout>;
+  if (!auth.session.user.email_confirmed_at) return <PortalLayout title="Vui lòng xác minh email"><Notice>Kiểm tra hộp thư và mở liên kết xác minh trước khi sử dụng chức năng tài khoản và đăng ký câu lạc bộ.</Notice>{message && <Notice>{message}</Notice>}<button className="p-btn" disabled={resending || cooldown > 0} onClick={() => { setResending(true); void resendConfirmation(auth.session!.user.email!).then(() => setMessage('Đã yêu cầu gửi lại email xác minh.')).catch((err) => setMessage(readableError(err))).finally(() => setResending(false)); }}>{resending ? 'Đang gửi…' : cooldown > 0 ? `Gửi lại sau ${cooldown}s` : 'Gửi lại email xác minh'}</button></PortalLayout>;
   if (auth.error || !auth.profile) return <PortalLayout title="Không tải được tài khoản"><Notice tone="error">{auth.error || 'Vui lòng đăng nhập lại.'}</Notice><button className="p-btn" onClick={() => { void auth.refresh(); }}>Thử lại</button></PortalLayout>;
   if (auth.profile.status === 'locked') return <PortalLayout title="Tài khoản đã bị khóa"><Notice tone="error">Tài khoản tạm thời không thể sử dụng các chức năng. Vui lòng liên hệ đơn vị quản lý.</Notice></PortalLayout>;
   if ((admin && !auth.roles.includes('admin')) || (staff && !auth.roles.length)) return <PortalLayout title="Không có quyền truy cập"><Notice tone="error">Mục này dành cho cán bộ được phân công. Quyền truy cập được kiểm tra tại cơ sở dữ liệu.</Notice></PortalLayout>;

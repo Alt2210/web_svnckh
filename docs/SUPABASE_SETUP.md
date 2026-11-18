@@ -1,5 +1,7 @@
 # Thiết lập Supabase — SVNCKH-NET
 
+Để chuyển email đăng ký/khôi phục sang SMTP Resend, xem [AUTH_EMAIL_RESEND.md](AUTH_EMAIL_RESEND.md). Việc cấp key Resend chưa tự kích hoạt Custom SMTP: cần sender domain đã Verified và lưu cấu hình SMTP trong Supabase.
+
 Project Supabase: `tyitjqomfpfniwcgmnkr`. URL và Publishable key đã được cấu hình trong `.env.local` (không được Git theo dõi).
 
 Kiểm tra ngày 16/11/2026 sau khi người dùng chạy migration: Auth trả HTTP 200; Email provider và đăng ký đang bật; xác minh email được yêu cầu. Cả 10 bảng của ứng dụng đã xuất hiện trong API và đều từ chối truy cập ẩn danh với `42501` (permission denied), đúng với thiết kế dữ liệu riêng tư. **Không chạy lại migration khởi tạo.**

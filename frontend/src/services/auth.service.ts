@@ -1,8 +1,18 @@
 import { supabase, database } from '../integrations/supabase/client';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { inspectAuthCallback } from '../lib/auth-callback';
+import { EmailRequestGate, EMAIL_COOLDOWN_EVENT } from '../lib/auth-email-gate';
 export { isConfigured } from '../integrations/supabase/client';
 export type { Session } from '@supabase/supabase-js';
+// Share the pause across signup, recovery, resend, route changes and tabs.
+// Store only an expiry timestamp; never persist email addresses or passwords.
+const emailGate = new EmailRequestGate({
+  now: () => Date.now(),
+  read: () => Number(window.localStorage.getItem('svnckh:email-cooldown:v1') || 0),
+  write: (until) => window.localStorage.setItem('svnckh:email-cooldown:v1', String(until)),
+  notify: () => window.dispatchEvent(new Event(EMAIL_COOLDOWN_EVENT)),
+});
+export const emailCooldownUntil = () => emailGate.getUntil();
 // Memoized across React StrictMode mounts. Capture codes before removing them;
 // exchange exactly once, and never leave credentials/errors in browser history.
 let initialization: ReturnType<typeof runAuthInitialization> | undefined;
@@ -50,12 +60,16 @@ export async function signIn(email: string, password: string) {
   if (error) throw error;
 }
 export async function signUp(email: string, password: string, fullName: string) {
-  const { error } = await database().auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: callbackUrl() } });
-  if (error) throw error;
+  return emailGate.run(async () => {
+    const { error } = await database().auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: callbackUrl() } });
+    if (error) throw error;
+  });
 }
 export async function requestPasswordReset(email: string) {
-  const { error } = await database().auth.resetPasswordForEmail(email, { redirectTo: callbackUrl() });
-  if (error) throw error;
+  return emailGate.run(async () => {
+    const { error } = await database().auth.resetPasswordForEmail(email, { redirectTo: callbackUrl() });
+    if (error) throw error;
+  });
 }
 export async function updatePassword(password: string, nonce?: string) {
   const { error } = await database().auth.updateUser({ password, ...(nonce ? { nonce } : {}) });
@@ -67,8 +81,10 @@ export async function signOutSession(global = false) {
   if (error) throw error;
 }
 export async function resendConfirmation(email: string) {
-  const { error } = await database().auth.resend({ type: 'signup', email, options: { emailRedirectTo: callbackUrl() } });
-  if (error) throw error;
+  return emailGate.run(async () => {
+    const { error } = await database().auth.resend({ type: 'signup', email, options: { emailRedirectTo: callbackUrl() } });
+    if (error) throw error;
+  });
 }
 export async function requestReauthentication() {
   const { error } = await database().auth.reauthenticate();
