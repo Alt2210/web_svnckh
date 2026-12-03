@@ -7,6 +7,7 @@ const LandingPage = lazy(() => import('./pages/LandingPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const ClubApplicationsPage = lazy(() => import('./pages/ClubApplicationsPage'));
 const ApplicationAdminPage = lazy(() => import('./pages/ApplicationAdminPage'));
+const UsersAdminPage = lazy(() => import('./pages/AdminPages').then((module) => ({ default: module.UsersAdminPage })));
 
 function Redirect({ to }: { to: string }) {
   useEffect(() => { navigate(to, true); }, [to]);
@@ -25,6 +26,7 @@ export default function App() {
   else if (route === '/dang-ky') page = <AuthPage key="register" mode="register" />;
   else if (route === '/quen-mat-khau') page = <AuthPage key="forgot" mode="forgot" />;
   else if (route === '/dat-lai-mat-khau') page = <AuthPage key="reset" mode="reset" />;
+  else if (route === '/admin/nguoi-dung') page = <ProtectedRoute admin><UsersAdminPage /></ProtectedRoute>;
   else if (route === '/admin' || route.startsWith('/admin/')) page = <ProtectedRoute><ApplicationAdminPage /></ProtectedRoute>;
   else if (route === '/clb') page = <ProtectedRoute loginPath="/dang-nhap?next=clb"><ClubApplicationsPage /></ProtectedRoute>;
   else if (route.startsWith('/clb/')) page = <Redirect to="/clb" />;
