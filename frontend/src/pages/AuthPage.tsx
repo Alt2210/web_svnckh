@@ -16,7 +16,10 @@ const content: Record<Mode, [string, string, string]> = {
 
 export default function AuthPage({ mode }: { mode: Mode }) {
   const auth = useAuth();
-  const nextClub = new URLSearchParams(useRoute().split('?')[1] || '').get('next') === 'clb';
+  const nextValue = new URLSearchParams(useRoute().split('?')[1] || '').get('next');
+  const nextClub = nextValue === 'clb';
+  const nextPath = nextValue?.startsWith('/su-kien/ho-so/') ? nextValue : null;
+  const nextQuery = nextPath ? `?next=${encodeURIComponent(nextPath)}` : nextClub ? '?next=clb' : '';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -24,8 +27,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState('');
   const [title, description, button] = content[mode];
   useEffect(() => {
-    if (auth.session && !auth.loading && ['login', 'register'].includes(mode)) navigate(nextClub ? '/clb' : auth.roles.includes('admin') ? '/admin/ho-so' : '/clb', true);
-  }, [auth.session, auth.loading, auth.roles, mode, nextClub]);
+    if (auth.session && !auth.loading && ['login', 'register'].includes(mode)) navigate(nextPath || (nextClub ? '/clb' : auth.roles.includes('admin') ? '/admin/ho-so' : '/clb'), true);
+  }, [auth.session, auth.loading, auth.roles, mode, nextClub, nextPath]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
@@ -63,8 +66,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         {mode === 'register' && <label className="p-checkbox"><input type="checkbox" required /><span>Tôi đồng ý để hệ thống xử lý thông tin tài khoản phục vụ hoạt động Mạng lưới. Thông tin liên hệ cá nhân không công khai mặc định.</span></label>}
         <button className="p-btn" disabled={!isConfigured || busy || (mode === 'reset' && !auth.session)}>{busy ? 'Đang xử lý…' : button}<ArrowUpRight size={18} /></button>
       </form>
-      {mode === 'login' && <div className="auth-links"><a href="#/quen-mat-khau">Quên mật khẩu?</a><a href={nextClub ? "#/dang-ky?next=clb" : "#/dang-ky"}>Tạo tài khoản</a></div>}
-      {['register', 'forgot', 'reset'].includes(mode) && <p className="auth-switch">Đã có tài khoản? <a href={nextClub ? "#/dang-nhap?next=clb" : "#/dang-nhap"}>Đăng nhập</a></p>}
+      {mode === 'login' && <div className="auth-links"><a href={`#/quen-mat-khau${nextQuery}`}>Quên mật khẩu?</a><a href={`#/dang-ky${nextQuery}`}>Tạo tài khoản</a></div>}
+      {['register', 'forgot', 'reset'].includes(mode) && <p className="auth-switch">Đã có tài khoản? <a href={`#/dang-nhap${nextQuery}`}>Đăng nhập</a></p>}
     </div></main>
   </div>;
 }
