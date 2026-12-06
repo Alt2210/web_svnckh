@@ -191,6 +191,19 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await route('/admin/su-kien');await heading('Tổ chức hoạt động');const title=await screen.findByRole('link',{name:'Sự kiện QA sẽ hủy',exact:true});const box=title.closest('tr');await user.click(within(box).getByRole('button',{name:'Hủy hoạt động…'}));await fill('Lý do hủy','Thay đổi lịch tổ chức trong dữ liệu QA.');await user.click(screen.getByRole('button',{name:'Xác nhận hủy hoạt động'}));await screen.findByText('Đã hủy hoạt động và các lượt đăng ký còn hiệu lực.');
    assert.equal((await qa.sql('select status from public.events where id=$1',[id])).rows[0].status,'cancelled');
   });
+  await scenario('events unlimited: editor persists the choice and public details hide seat counts',async()=>{
+   await logout();await login('admin@local.invalid');
+   const at=h=>new Date(Date.now()+h*3600000).toISOString();
+   const payload={title:'Sự kiện không giới hạn QA',category:'Workshop',description:'Kiểm tra tùy chọn không giới hạn trong form Admin và giao diện công khai.',location:'Phòng QA',mode:'onsite',visibility:'public',capacity:1,is_unlimited:true,starts_at:at(24),ends_at:at(26),registration_opens_at:at(-1),registration_closes_at:at(23)};
+   const id=await services.events.eventRpc('save_event',{p_id:null,p_payload:payload});await services.events.eventRpc('set_event_status',{p_event:id,p_status:'published',p_reason:''});
+   await route('/admin/su-kien/'+id+'/sua');await heading('Chỉnh sửa hoạt động');
+   const unlimited=await screen.findByLabelText('Không giới hạn số lượng đăng ký');await waitFor(()=>assert.equal(unlimited.checked,true));assert.equal(screen.queryByLabelText(/^Số chỗ xác nhận/),null);
+   await user.click(unlimited);await fill(/^Số chỗ xác nhận/,'3');await user.click(screen.getByRole('button',{name:'Lưu thay đổi'}));await heading('Tổ chức hoạt động');
+   assert.equal((await qa.sql('select is_unlimited from events where id=$1',[id])).rows[0].is_unlimited,false);
+   await route('/admin/su-kien/'+id+'/sua');await heading('Chỉnh sửa hoạt động');await screen.findByLabelText(/^Số chỗ xác nhận/);await user.click(screen.getByLabelText('Không giới hạn số lượng đăng ký'));await user.click(screen.getByRole('button',{name:'Lưu thay đổi'}));await heading('Tổ chức hoạt động');
+   assert.equal((await qa.sql('select is_unlimited from events where id=$1',[id])).rows[0].is_unlimited,true);
+   await logout();await route('/hoat-dong/'+id);await heading(payload.title);await screen.findByText('Đăng nhập và xác minh email để đăng ký.');assert.equal(screen.queryByRole('progressbar',{name:'Số chỗ đã đăng ký'}),null);assert.equal(screen.queryByText(/chỗ đã xác nhận/),null);assert.equal(screen.queryByText(/người đang chờ/),null);
+  });
   await scenario('upload retry: partial failure keeps draft ID and successful files without duplicates',async()=>{
    await logout();await login('other@local.invalid','forum');await user.click(await screen.findByRole('button',{name:'Tạo hồ sơ Diễn đàn'}));await screen.findByLabelText('Tên đề tài');await fill('Tên đề tài','Bản nháp QA thử lỗi tải tệp');
    for(const label of ['Ảnh chân dung','Ảnh thẻ sinh viên còn hiệu lực'])await user.upload(screen.getByLabelText(label,{exact:false}),png());await user.upload(screen.getByLabelText('Tóm tắt mở rộng ẩn danh (PDF)',{exact:false}),pdf());await user.upload(screen.getByLabelText('Xác nhận giảng viên có chữ ký (PDF)',{exact:false}),pdf());

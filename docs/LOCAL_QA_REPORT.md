@@ -1,5 +1,13 @@
 # Kết quả kiểm thử SVNCKH trên local
 
+## Sự kiện không giới hạn đăng ký — 06/12/2026
+
+- Đã thêm lựa chọn **Không giới hạn số lượng đăng ký** trong thông tin sự kiện Admin. Khi bật, trang công khai ẩn số chỗ, tỷ lệ và thanh tiến trình; đăng ký không bị đưa vào danh sách chờ do đầy chỗ. Sự kiện mới vẫn mặc định 50 chỗ nếu chưa bật.
+- Migration 011 đã áp dụng production sau backup, trong transaction đối chiếu bản ghi gốc public/Auth/Storage. Đã bật không giới hạn cho Diễn đàn hiện tại, giữ số 50 làm cấu hình giới hạn cũ để Admin dùng lại khi tắt. Biểu mẫu, carousel và quy định tuyển chọn tối đa 20 nhóm giữ nguyên.
+- Kiểm thử: **75/75 đạt, không bỏ qua** (28 root, 13 frontend, 34 backend), build Pages/TypeScript và whitespace đạt. SQL/RLS kiểm tra vượt số chỗ, chuyển lượt chờ giữ ID/thứ tự, quyền/hạn nhận, chuyển lại giới hạn, rollback và chạy lại migration; UI kiểm tra bật/tắt/lưu/mở lại và ẩn dòng số chỗ ở trang công khai.
+- Chi tiết sử dụng: [UNLIMITED_EVENT_REGISTRATION.md](UNLIMITED_EVENT_REGISTRATION.md). Các số 73 bên dưới là kết quả đợt trước.
+
+
 ## Đối chiếu lại DOCX gốc ngày 06/12/2026
 
 - Đã đọc toàn bộ Kế hoạch, Thể lệ và Quy chế trong docs của workspace. Tên chính thức: **Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026**. Bảng đối chiếu nội dung và điều/mục nguồn: [FORUM_CONTENT_REVIEW.md](FORUM_CONTENT_REVIEW.md).

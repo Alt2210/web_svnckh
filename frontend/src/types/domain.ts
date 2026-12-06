@@ -14,7 +14,7 @@ export interface NetworkEvent {
   id: string; creator_id: string; organizer_club_id: string | null; title: string; category: string;
   description: string; location: string; mode: 'onsite' | 'online' | 'hybrid'; visibility: 'public' | 'authenticated';
   status: 'draft' | 'published' | 'cancelled' | 'completed'; starts_at: string; ends_at: string;
-  registration_opens_at: string; registration_closes_at: string; capacity: number; registration_enabled: boolean;
+  registration_opens_at: string; registration_closes_at: string; capacity: number; is_unlimited?: boolean; registration_enabled: boolean;
   registered_count: number; waitlist_count: number; cancellation_reason: string;
   is_featured?: boolean; is_pinned?: boolean; cover_path?: string; form_schema?: import('../services/event-content.service').FormField[]; form_enabled?: boolean; form_opens_at?: string|null; form_closes_at?: string|null;
 }

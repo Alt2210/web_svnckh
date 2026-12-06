@@ -4,6 +4,40 @@ import {createClient} from '@supabase/supabase-js';
 import {createLocalSupabase,LOCAL_API,TEST_PASSWORD} from './helpers/local-supabase.mjs';
 import {readFile} from 'node:fs/promises';
 
+test('unlimited registration promotes the queue, exceeds capacity and preserves permissions and existing records',async()=>{
+ const qa=await createLocalSupabase();
+ const client=()=>createClient(LOCAL_API,'local-public-test-key',{global:{fetch:qa.fetch},auth:{persistSession:false,autoRefreshToken:false}});
+ const admin=client(),owner=client(),other=client(),guest=client();
+ const rpc=async(c,name,args)=>{const result=await c.rpc(name,args);assert.ifError(result.error);return result.data;};
+ try{
+  for(const [c,email] of [[admin,'admin'],[owner,'owner'],[other,'other']])assert.ifError((await c.auth.signInWithPassword({email:email+'@local.invalid',password:TEST_PASSWORD})).error);
+  const payload={title:'Unlimited registration local test',category:'Workshop',description:'Verify unlimited seats without bypassing permissions or registration deadlines.',location:'QA Room',mode:'onsite',visibility:'public',capacity:1,starts_at:new Date(Date.now()+86400000).toISOString(),ends_at:new Date(Date.now()+90000000).toISOString(),registration_opens_at:new Date(Date.now()-3600000).toISOString(),registration_closes_at:new Date(Date.now()+72000000).toISOString()};
+  const id=await rpc(admin,'save_event',{p_id:null,p_payload:payload});
+  assert.equal((await qa.sql('select is_unlimited from events where id=$1',[id])).rows[0].is_unlimited,false);
+  await rpc(admin,'set_event_status',{p_event:id,p_status:'published',p_reason:''});
+  assert.equal(await rpc(owner,'register_event',{p_event:id}),'registered');
+  assert.equal(await rpc(other,'register_event',{p_event:id}),'waitlisted');
+  const oldRows=(await qa.sql('select id,user_id,queue_at from event_registrations where event_id=$1 order by id',[id])).rows;
+  assert.ok((await other.rpc('save_event',{p_id:id,p_payload:{...payload,is_unlimited:true}})).error);
+  await rpc(admin,'save_event',{p_id:id,p_payload:{...payload,is_unlimited:true}});
+  assert.equal((await qa.sql('select waitlist_count from events where id=$1',[id])).rows[0].waitlist_count,0);
+  assert.equal(await rpc(admin,'register_event',{p_event:id}),'registered');
+  assert.equal((await qa.sql('select registered_count from events where id=$1',[id])).rows[0].registered_count,3);
+  for(const old of oldRows){const current=(await qa.sql('select id,user_id,queue_at from event_registrations where id=$1',[old.id])).rows[0];assert.deepEqual(current,old);}
+  await rpc(admin,'save_event',{p_id:id,p_payload:payload});
+  assert.equal((await qa.sql('select is_unlimited from events where id=$1',[id])).rows[0].is_unlimited,true,'older clients do not disable unlimited registration');
+  assert.ok((await admin.rpc('save_event',{p_id:id,p_payload:{...payload,is_unlimited:false}})).error,'limited capacity cannot drop below existing confirmations');
+  assert.equal((await qa.sql('select is_unlimited from events where id=$1',[id])).rows[0].is_unlimited,true,'failed switch rolls back');
+  assert.ok((await guest.rpc('register_event',{p_event:id})).error);
+  await rpc(admin,'toggle_event_registration',{p_event:id,p_open:false});
+  assert.ok((await owner.rpc('register_event',{p_event:id})).error,'unlimited still respects intake closure');
+  await rpc(admin,'save_event',{p_id:id,p_payload:{...payload,capacity:3,is_unlimited:false}});
+  const before=(await qa.sql('select to_jsonb(e) as data from events e where id=$1',[id])).rows[0].data;
+  await qa.exec(await readFile(new URL('../backend/supabase/migrations/202612060011_unlimited_event_registration.sql',import.meta.url),'utf8'));
+  assert.deepEqual((await qa.sql('select to_jsonb(e) as data from events e where id=$1',[id])).rows[0].data,before,'migration reapply does not rewrite event data');
+ }finally{await qa.close();}
+});
+
 test('event forms preserve registrations, enforce permissions and separate pinning from featuring',async()=>{
  const qa=await createLocalSupabase();
  const client=()=>createClient(LOCAL_API,'local-public-test-key',{global:{fetch:qa.fetch},auth:{persistSession:false,autoRefreshToken:false}});
