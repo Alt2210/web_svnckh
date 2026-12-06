@@ -2,11 +2,21 @@ import { database } from '../integrations/supabase/client';
 import { callRpc } from './request';
 import type { NetworkEvent } from '../types/domain';
 
-export interface NewsPost { id: string; title: string; category: string; summary: string; body: string; cover_path: string; status: 'draft'|'published'; is_featured: boolean; published_at: string|null; created_at: string }
+export interface NewsPost { id: string; title: string; category: string; summary: string; body: string; cover_path: string; status: 'draft'|'published'; is_featured: boolean; published_at: string|null; created_at: string; is_demo?: boolean; demo_image?: string }
 export interface ContentDocument { id: string; path: string; file_name: string; created_at: string }
 export interface FormField { id: string; label: string; type: 'text'|'textarea'|'select'|'radio'|'checkboxes'|'file'|'team_members'|'consent'; required: boolean; section?: string; options?: string[]; accept?: string; max_size_mb?: number; anonymous?: boolean }
 export interface ForumSubmission { id: string; anonymous_code: string; user_id: string; answers: Record<string, unknown>; status: string; submitted_at: string }
-export interface ContentFeed { events: NetworkEvent[]; news: NewsPost[] }
+export interface ContentFeed { events: NetworkEvent[]; news: NewsPost[]; demo_mode?: boolean }
+
+const demoNews: NewsPost[] = [
+  { id:'demo-forum-announcement', title:'Diễn đàn SVNCKH 2026 sắp diễn ra tại VinUni', category:'Diễn đàn', summary:'Diễn đàn dự kiến tổ chức ngày 19/12/2026 tại Trường Đại học VinUni. Hạn nhận hồ sơ là ngày 10/12/2026.', body:'', cover_path:'', status:'published', is_featured:false, published_at:'2026-12-06T08:00:00+07:00', created_at:'2026-12-06T08:00:00+07:00', is_demo:true, demo_image:`${import.meta.env.BASE_URL}assets/statement/social-science-talk.jpg` },
+  { id:'demo-forum-submission', title:'Chuẩn bị hồ sơ tham dự Diễn đàn SVNCKH 2026', category:'Hướng dẫn tham dự', summary:'Xem thông tin chương trình và các yêu cầu hồ sơ dự kiến trước hạn nhận hồ sơ 10/12/2026.', body:'', cover_path:'', status:'published', is_featured:false, published_at:'2026-12-05T08:00:00+07:00', created_at:'2026-12-05T08:00:00+07:00', is_demo:true, demo_image:`${import.meta.env.BASE_URL}assets/statement/research-awards.jpg` },
+];
+
+function missingNewsSchema(error: {code?:string;message?:string}) {
+  const message=error.message||'';
+  return (error.code==='PGRST205'||/could not find the table/i.test(message))&&/public\.news_posts/i.test(message);
+}
 
 export async function listContentFeed(): Promise<ContentFeed> {
   const [events, news] = await Promise.all([
@@ -14,8 +24,9 @@ export async function listContentFeed(): Promise<ContentFeed> {
     database().from('news_posts').select('*').eq('status','published').order('published_at',{ascending:false}).limit(200),
   ]);
   if (events.error) throw events.error;
-  if (news.error) throw news.error;
-  return { events: (events.data||[]) as NetworkEvent[], news: (news.data||[]) as NewsPost[] };
+  if (news.error&&!missingNewsSchema(news.error)) throw news.error;
+  const missingNewsTable=Boolean(news.error&&missingNewsSchema(news.error));
+  return { events: (events.data||[]) as NetworkEvent[], news: missingNewsTable?demoNews:(news.data||[]) as NewsPost[], demo_mode:missingNewsTable };
 }
 export async function listNewsPosts(admin = false) {
   let request = database().from('news_posts').select('*').order('updated_at',{ascending:false}).limit(200);
