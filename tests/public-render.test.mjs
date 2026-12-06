@@ -17,7 +17,7 @@ test('public pages render forum links and supplied documents without using live 
   const rules=render(Document,{id:'the-le'});assert.match(rules,/THỂ LỆ/);assert.match(rules,/Điều 6/);assert.doesNotMatch(rules,/QUY CHẾ/);
   const regulation=render(Document,{id:'quy-che'});assert.match(regulation,/Điều 18/);
   const {default:Landing}=await server.ssrLoadModule('/src/pages/LandingPage.tsx');
-  const landing=render(Landing);assert.match(landing,/Sự kiện/);assert.match(landing,/Xem Quy chế/);assert.match(landing,/href="#\/tin-tuc">Tin tức/);assert.match(landing,/href="#\/su-kien">Sự kiện/);assert.doesNotMatch(landing,/landing-forum-banner/);assert.doesNotMatch(landing,/Th\?nh vi\?n/);
+  const landing=render(Landing);assert.match(landing,/Sự kiện/);assert.match(landing,/Xem Quy chế/);assert.match(landing,/href="#\/tin-tuc">Tin tức/);assert.match(landing,/href="#\/su-kien">Sự kiện/);assert.match(landing,/landing-forum-banner/);assert.ok(landing.indexOf('landing-forum-banner')<landing.indexOf('hero-track'));assert.match(landing,/Xem trước Quy chế/);assert.match(landing,/Điều 18/);assert.match(landing,/documents\/quy-che.docx/);assert.doesNotMatch(landing,/Th\?nh vi\?n/);
   const {NewsEventsPage}=await server.ssrLoadModule('/src/pages/ContentPages.tsx');
   const listing=render(NewsEventsPage);assert.match(listing,/content-browser/);assert.match(listing,/Khoảng thời gian/);assert.match(listing,/Áp dụng/);assert.doesNotMatch(listing,/events-hero-orbit/);
   const {filterCatalog,contentCatalog}=await server.ssrLoadModule('/src/lib/content-catalog.ts');

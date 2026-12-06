@@ -1,3 +1,5 @@
+import { FORUM_TITLE, FORUM_LOCATION, FORUM_PATH } from '../lib/forum';
+import { DocumentContent } from '../components/DocumentContent';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useScrollMotion } from '../features/landing/useScrollMotion';
 import { LandingContentSection } from './ContentPages';
@@ -125,6 +127,7 @@ export default function LandingPage() {
       </header>
 
       <main id="top">
+        <aside className="landing-forum-banner" aria-label="Thông báo Diễn đàn"><div><strong>{FORUM_TITLE}</strong><p>19/12/2026 tại {FORUM_LOCATION}. Hạn nộp hồ sơ: hết ngày 10/12/2026.</p></div><a className="button button-yellow" href={`#${FORUM_PATH}`}>Thông tin & nộp hồ sơ <Arrow diagonal /></a></aside>
         <div className="hero-track" data-scene data-pinned>
         <section className="hero">
           <div className="hero-grain" />
@@ -203,6 +206,7 @@ export default function LandingPage() {
             <p className="join-intro">Quy trình được tổ chức theo từng đợt để thông tin rõ ràng, hồ sơ được xem xét và trạng thái được theo dõi.</p>
           </div>
           <div className="document-links join-documents"><a href="#/tai-lieu/quy-che">Xem Quy chế Mạng lưới</a><a href={`${import.meta.env.BASE_URL}documents/quy-che.docx`} download>Tải Quy chế</a></div>
+          <details className="join-regulation-preview"><summary>Xem trước Quy chế Tổ chức và hoạt động của Mạng lưới</summary><div className="regulation-preview-scroll" tabIndex={0} role="region" aria-label="Nội dung xem trước Quy chế"><DocumentContent id="quy-che" /></div></details>
           <div className="steps">
             {stages.map(([number, title, text], index) => <article className="step" data-reveal style={{ '--reveal-delay': `${index * 110}ms` } as CSSProperties} key={number}>
               <div className="step-top"><span>{number}</span>{index < stages.length - 1 && <i />}</div>

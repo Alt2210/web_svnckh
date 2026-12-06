@@ -268,6 +268,12 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    assert.equal(document.querySelectorAll('.forum-form').length,1);assert.equal(document.querySelectorAll('.forum-form .p-card').length,0);
    await user.selectOptions(screen.getByLabelText('Số thành viên'),'2');assert.equal(screen.getAllByLabelText('Ngành học').length,2);assert.equal(screen.getAllByLabelText('Ngành học')[0].value,'Ngành đã lưu');
    assert.deepEqual((await qa.sql('select answers from event_submissions where event_id=$1',[id])).rows[0].answers,answers,'viewing/changing the form locally must not rewrite saved answers');
+   const ownerId=qa.users.get('owner@local.invalid').id;const file=await content.uploadForumFile(ownerId,id,pdf());await qa.sql('update event_submissions set answers=$2 where event_id=$1',[id,{...answers,extended_abstract:file}]);
+   await logout();await login('admin@local.invalid');await route('/admin/su-kien/'+id+'/dang-ky');await heading('Hồ sơ Diễn đàn');await screen.findByText('QA-KEEP-FIELDS');
+   const workspace=screen.getByRole('navigation',{name:'Quản lý sự kiện đang chọn'});assert.ok(within(workspace).getByRole('link',{name:'Hồ sơ Diễn đàn',exact:true}));
+   await user.click(screen.getByRole('button',{name:'ZIP phản biện ẩn danh'}));await waitFor(()=>assert.ok(downloads.some(d=>d.name==='phan-bien-an-danh-'+id+'.zip')));
+   const zipDownload=downloads.find(d=>d.name==='phan-bien-an-danh-'+id+'.zip');const zipBytes=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsArrayBuffer(blobs.get(zipDownload.url));});const zipText=new TextDecoder().decode(zipBytes);assert.ok(zipText.includes('QA-KEEP-FIELDS/QA-KEEP-FIELDS-tai-lieu-phan-bien-1.pdf'));assert.ok(!zipText.includes('anh-xa-ma-an-danh.csv'));assert.ok(!zipText.includes('hanh-chinh/'));
+
   });
   await scenario('account lock: existing JWT cannot bypass the locked profile',async()=>{
    await logout();await login('admin@local.invalid');await services.admin.setUserStatus(qa.users.get('other@local.invalid').id,'locked','Khóa tài khoản giả để kiểm thử local.');

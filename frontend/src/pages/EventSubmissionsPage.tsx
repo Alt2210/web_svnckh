@@ -72,7 +72,7 @@ export default function EventSubmissionsPage({eventId}:{eventId?:string}) {
           if (!file) continue;
           if (anonymousOnly) {
             anonymousFileIndex += 1;
-            await addPrivateFile(entries, file, `${submission.anonymous_code}/tai-lieu-phan-bien-${anonymousFileIndex}.${extension(file.name || field.id)}`);
+            await addPrivateFile(entries, file, `${submission.anonymous_code}/${submission.anonymous_code}-tai-lieu-phan-bien-${anonymousFileIndex}.${extension(file.name || field.id)}`);
           } else {
             await addPrivateFile(entries, file, `${submission.anonymous_code}/tep/${field.id.replace(/[^a-zA-Z0-9_-]/g,'_')}.${extension(file.name || field.id)}`);
           }
@@ -97,10 +97,12 @@ export default function EventSubmissionsPage({eventId}:{eventId?:string}) {
     } catch (err) { setError(readableError(err)); } finally { setBusy(false); }
   }
 
-  return <PortalLayout title={eventId?'Câu trả lời đăng ký':'Đăng ký theo sự kiện'} subtitle={event?.title||'Xem câu trả lời đăng ký, tải tệp và xuất danh sách dành cho ban tổ chức.'}>
+  const isForum=Boolean(event&&/diễn đàn.*2026/i.test(event.title));
+  return <PortalLayout title={eventId?(isForum?'Hồ sơ Diễn đàn':'Câu trả lời đăng ký'):'Đăng ký theo sự kiện'} subtitle={event?.title||'Xem câu trả lời đăng ký, tải tệp và xuất danh sách dành cho ban tổ chức.'}>
     {eventId?<EventWorkspaceNav id={eventId} isForum={Boolean(event&&/diễn đàn.*2026/i.test(event.title))}/>:<a className="p-back" href="#/admin/su-kien">← Quản lý sự kiện</a>}
     {eventsQuery.error && <Notice tone="error">{eventsQuery.error}</Notice>}{error && <Notice tone="error">{error}</Notice>}
     {!eventId&&forumEvents.length > 0 && <label className="forum-admin-select">Chọn sự kiện<select value={event?.id || ''} onChange={e => setSelected(e.target.value)}>{forumEvents.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
+    {isForum&&<Notice>ZIP phản biện chỉ chứa tài liệu được đánh dấu ẩn danh, tên tệp gắn mã hồ sơ. BTC kiểm tra cả nội dung và metadata PDF trước khi gửi chuyên gia; bảng ánh xạ và tệp hành chính giữ riêng.</Notice>}
     {event && <><div className="page-actions"><div><strong>{table.length} hồ sơ</strong><p>Thông tin người nộp và tệp cá nhân chỉ hiển thị trong khu vực admin.</p></div><button className="p-btn secondary" disabled={!table.length || busy} onClick={exportMapping}><Download size={16} /> Xuất bảng ánh xạ CSV</button><button className="p-btn" disabled={!table.length || busy} onClick={() => { void buildPackage(true); }}><Download size={16} /> ZIP phản biện ẩn danh</button><button className="p-btn secondary" disabled={!table.length || busy} onClick={() => { void buildPackage(false); }}><Download size={16} /> ZIP hồ sơ hành chính</button></div>
       {query.loading ? <Notice>Đang tải hồ sơ…</Notice> : table.length ? <div className="p-table-wrap"><table className="p-table"><thead><tr><th>Mã / người đăng ký</th><th>Nhóm</th><th>Ngày nộp</th><th>Hồ sơ</th></tr></thead><tbody>{table.map(submission => <tr key={submission.id}><td><strong>{submission.anonymous_code}</strong><small>{titleFor(submission, fields) || String(submission.answers.full_name||'Đăng ký tham gia')}</small></td><td>{membersFor(submission, fields).map(member => String(member.name || '')).filter(Boolean).join(', ') || '—'}</td><td>{dateLabel(submission.submitted_at)}</td><td><details><summary>Xem câu trả lời</summary><pre className="submission-answer">{JSON.stringify(submission.answers, null, 2)}</pre></details></td></tr>)}</tbody></table></div> : !query.error && <EmptyState title="Chưa có hồ sơ" description="Hồ sơ sẽ hiển thị tại đây sau khi người tham gia nộp biểu mẫu." />}</>}
     {!eventsQuery.loading && !forumEvents.length && <EmptyState title="Chưa có form đăng ký" description="Tạo sự kiện, thêm câu hỏi hoặc dùng mẫu đăng ký tham gia rồi mở form." action={<a className="p-btn" href="#/quan-ly-hoat-dong/tao">Tạo sự kiện</a>} />}

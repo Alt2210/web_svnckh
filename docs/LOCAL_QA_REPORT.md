@@ -1,5 +1,15 @@
 # Kết quả kiểm thử SVNCKH trên local
 
+## Hoàn tất checklist Diễn đàn/CLB và xem trước Quy chế — 06/12/2026
+
+- Đã đối chiếu từng mục trong [REQUIREMENTS_AUDIT.md](REQUIREMENTS_AUDIT.md). Các phần CLB chính thức/liên kết, 34 tỉnh/thành phố, nhóm lĩnh vực, minh chứng/đầu mối/cố vấn/đồng ý Quy chế và khu vực công bố thành viên đã có, được giữ nguyên.
+- Bổ sung thông báo Diễn đàn trước hero ở màn hình đầu trang chủ, tên/ngày/địa điểm/hạn nhận theo tài liệu. Đã ghim sự kiện thật lên đầu mục Sự kiện; carousel và trạng thái không giới hạn giữ nguyên.
+- Trong sự kiện Diễn đàn, đổi nhãn tab thu form hiện tại thành Hồ sơ Diễn đàn; hồ sơ luồng cũ có nhãn riêng. Tên file trong ZIP phản biện có mã ẩn danh, gói CSV/hành chính tách riêng; giữ file và hồ sơ gốc.
+- Bổ sung phần Xem trước Quy chế ngay ở mục Tham gia, cạnh nút xem/tải. Dùng chung bộ đọc tài liệu hiện có; nội dung 133 đoạn và 01 bảng phụ lục khớp DOCX gốc (so sánh văn bản sau chuẩn hóa khoảng trắng), DOCX tải xuống trùng SHA-256 bản người dùng chỉ định.
+- Production chưa có CLB công bố đang hiệu lực, nên hiển thị thông báo chờ quyết định; không tự công nhận/công khai các CLB cũ.
+- Kiểm chứng: 75/75 test đạt, không bỏ qua (28 root, 13 frontend, 34 backend); build Pages/TypeScript và whitespace đạt. Test bổ sung kiểm tra thông báo trước hero, nội dung Quy chế đến Điều 18, tab hồ sơ và ZIP có mã trong tên file nhưng không kèm ánh xạ/tệp hành chính. Không tạo dữ liệu QA trên production.
+
+
 ## Sự kiện không giới hạn đăng ký — 06/12/2026
 
 - Đã thêm lựa chọn **Không giới hạn số lượng đăng ký** trong thông tin sự kiện Admin. Khi bật, trang công khai ẩn số chỗ, tỷ lệ và thanh tiến trình; đăng ký không bị đưa vào danh sách chờ do đầy chỗ. Sự kiện mới vẫn mặc định 50 chỗ nếu chưa bật.
