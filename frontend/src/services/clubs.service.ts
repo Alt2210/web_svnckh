@@ -37,6 +37,7 @@ export async function uploadClubDocument(userId: string, clubId: string, file: F
   const { error } = await database().storage.from('club-evidence').upload(path, file, { contentType: 'application/pdf', upsert: false });
   if (error) throw error;
   await callRpc('attach_club_document', { p_club: clubId, p_path: path, p_file_name: file.name });
+  return path;
 }
 export async function clubDocumentUrl(path: string) {
   const { data, error } = await database().storage.from('club-evidence').createSignedUrl(path, 60);

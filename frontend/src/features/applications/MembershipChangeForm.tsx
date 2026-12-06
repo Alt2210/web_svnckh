@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { Notice } from '../../components/PortalLayout';
 import { membershipRequests, requestMembershipChange } from '../../services/directory.service';
-import { loadClubDetails, uploadClubDocument } from '../../services/clubs.service';
+import { uploadClubDocument } from '../../services/clubs.service';
 import { readableError } from '../../lib/errors';
 import { membershipLabels } from '../../lib/club-registration';
 export function MembershipChangeForm({ club }: {
@@ -14,12 +14,8 @@ export function MembershipChangeForm({ club }: {
     const [busy, setBusy] = useState(false), [error, setError] = useState(''), [message, setMessage] = useState('');
     async function submit(e: FormEvent<HTMLFormElement>) { e.preventDefault(); const form = e.currentTarget; const f = new FormData(form); setBusy(true); setError(''); setMessage(''); try {
         const file = f.get('document') as File;
-        await uploadClubDocument(auth.session!.user.id, club, file);
-        const details = await loadClubDetails(club);
-        const doc = details.documents[details.documents.length - 1];
-        if (!doc)
-            throw new Error('Chưa tải được văn bản.');
-        await requestMembershipChange(club, String(f.get('type')), String(f.get('effective')), doc.path, String(f.get('note')));
+        const path = await uploadClubDocument(auth.session!.user.id, club, file);
+        await requestMembershipChange(club, String(f.get('type')), String(f.get('effective')), path, String(f.get('note')));
         setMessage('Đã gửi đề nghị. Tư cách hiện tại chỉ thay đổi sau quyết định của đơn vị có thẩm quyền.');
         form.reset();
         q.reload();

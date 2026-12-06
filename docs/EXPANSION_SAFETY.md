@@ -87,4 +87,7 @@ Từ `main`: `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run build:pages`.
 
 Kiểm thử dùng PGlite/giả lập HTTP và server render, không sửa Supabase thật, không đăng ký tài khoản thật và không gửi email thật. Build không tự publish. Các giới hạn vận hành ở trên cần được kiểm tra trước khi mở nhận hồ sơ trên bản triển khai mới.
 
-Kết quả cuối ngày 06/12/2026: **52/52 kiểm thử đạt** (5 kiến trúc/kết xuất công khai, 13 frontend, 34 backend); kiểm tra TypeScript và build Pages thành công; `git diff --check` không có lỗi. SHA-256 xác nhận bốn migration 001–004 giữ nguyên so với ZIP trước sửa và ba bản Word trong public giống nguyên byte với tài liệu nguồn. Chưa chạy backup dữ liệu thật, migration thật, mail worker ở chế độ gửi hoặc triển khai ra ngoài.
+Kết quả trước đợt QA tương tác ngày 06/12/2026: **52/52 kiểm thử đạt** (5 kiến trúc/kết xuất công khai, 13 frontend, 34 backend); kiểm tra TypeScript và build Pages thành công; `git diff --check` không có lỗi. SHA-256 xác nhận bốn migration 001–004 giữ nguyên so với ZIP trước sửa và ba bản Word trong public giống nguyên byte với tài liệu nguồn. Chưa chạy backup dữ liệu thật, migration thật, mail worker ở chế độ gửi hoặc triển khai ra ngoài.
+
+
+Cập nhật sau QA local: 68/68 test đạt, TypeScript/build đạt; đã sửa lỗi PDF minh chứng bị upload lại khi gửi sau lưu nháp. Xem [LOCAL_QA_REPORT.md](LOCAL_QA_REPORT.md) để phân biệt kiểm thử DOM/SQL giả lập với các bước trình duyệt và dịch vụ thật còn lại. Không có migration hoặc thao tác dữ liệu thật nào được chạy.

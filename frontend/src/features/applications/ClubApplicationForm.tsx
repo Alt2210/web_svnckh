@@ -25,7 +25,8 @@ export function ClubApplicationForm({ initialId, onBack }: { initialId?: string;
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const send = submitter?.value === 'send';
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const file = form.get('evidence') as File | null;
     const attachment = file?.size ? file : null;
     setBusy(true); setError(''); setMessage('');
@@ -36,11 +37,12 @@ export function ClubApplicationForm({ initialId, onBack }: { initialId?: string;
       const savedId = await saveClubExtended(id, payload, registration);
       setId(savedId);
       if (attachment) {
-        await uploadClubDocument(auth.session!.user.id, savedId, attachment);
+        const uploadedPath = await uploadClubDocument(auth.session!.user.id, savedId, attachment);
+        const input = formElement.querySelector<HTMLInputElement>('input[name="evidence"]');
+        if (input) input.value = '';
         if (form.get('evidence_type') === 'establishment') {
-          const updated = await loadClubDetails(savedId);
-          const doc = updated.documents[updated.documents.length-1];
-          if(doc) { const details={...registration,establishment_document:doc.path}; await saveClubExtended(savedId,payload,details);setRegistration(details); }
+          const details={...registration,establishment_document:uploadedPath};
+          await saveClubExtended(savedId,payload,details);setRegistration(details);
         }
       }
       if (send) await submitClubBasic(savedId);

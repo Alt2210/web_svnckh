@@ -1,8 +1,10 @@
 # Trạng thái chỉnh sửa website SVNCKH
 
-Cập nhật ngày **06/12/2026**, theo giờ Việt Nam. Phạm vi: bản sửa trong thư mục `main`, trước khi tạo commit và push lên nhánh phụ.
+Cập nhật ngày **06/12/2026**, theo giờ Việt Nam. Phạm vi: bản sửa và đợt kiểm thử local trong thư mục `main`.
 
-Nhánh cho đợt sửa này: **`feat/svnckh-forum-2026`**. Chủ dự án đã cho phép tiếp tục commit/push lên nhánh phụ sau khi tạo status. Các trạng thái “chưa commit/push” bên dưới là ảnh chụp tại thời điểm chuẩn bị tài liệu; kết quả push được xác minh riêng trên GitHub. Không merge/push vào `main` hoặc kích hoạt deploy trong đợt này.
+Nhánh làm việc: **`feat/svnckh-forum-2026`**. Bản chức năng và status ban đầu đã được push với commit **`c78f340`**. Đợt QA sau đó đã chạy **68/68 test đạt** và sửa lỗi tải trùng minh chứng CLB; bộ test, bản sửa lỗi và báo cáo được đưa vào commit QA tiếp theo trên chính nhánh phụ này. Không tác động `main`, không deploy và không thay đổi dữ liệu Supabase thật.
+
+Báo cáo cập nhật: [docs/LOCAL_QA_REPORT.md](docs/LOCAL_QA_REPORT.md). Các kết quả DOM/SQL cục bộ không được coi là đã nghiệm thu trình duyệt, Auth/Storage hoặc email thật.
 
 ## Goal
 
@@ -52,7 +54,7 @@ Tài liệu yêu cầu và checklist gốc nằm tại `../docs/` của workspac
 
 ## Trạng thái hiện tại
 
-- Mã nguồn đã được chỉnh sửa tại máy cục bộ. Các file thay đổi và file mới chưa được commit/push trong đợt này. Việc push đang dừng theo yêu cầu của chủ dự án.
+- Bản chức năng đã được push lên nhánh phụ ở commit `c78f340`. Đợt QA bổ sung kiểm thử tương tác và sửa lỗi QA-01; bộ thay đổi được cập nhật lên chính nhánh phụ theo yêu cầu chủ dự án.
 - Chưa áp dụng migration 005–007 lên Supabase thật; chưa chạy migration cũ, bootstrap admin hoặc thao tác thay đổi dữ liệu thật.
 - Frontend mới sử dụng các bảng/RPC mới. Không coi bản mới đã sẵn sàng dùng đầy đủ với backend hiện chưa có các migration bổ sung.
 - Chưa deploy website mới, chưa gửi email thật và chưa chạy công cụ backup ở chế độ lấy dữ liệu thật.
@@ -67,27 +69,41 @@ Kết quả kiểm chứng gần nhất trong đợt triển khai ngày 06/12/20
 | Kiến trúc và kết xuất HTML công khai | 5/5 đạt |
 | Frontend | 13/13 đạt |
 | Backend trên PGlite/giả lập HTTP | 34/34 đạt |
-| Tổng kiểm thử tự động | **52/52 đạt** |
+| Tổng kiểm thử tự động trước QA tương tác | **52/52 đạt** |
+| Tổng kiểm thử mới nhất, gồm QA tương tác | **68/68 đạt, không fail/skip** |
 | TypeScript | Đạt |
 | `npm.cmd run build:pages` | Đạt |
 | `git diff --check` | Không ghi nhận lỗi |
 | Checksum migration 001–004 | Không đổi so với ZIP trước sửa |
 | Checksum ba bản Word trong public | Giống nguyên byte với tài liệu nguồn |
 
-Các kết quả trên là kết quả đã ghi nhận của lần kiểm chứng mã nguồn gần nhất; không phải kết quả UAT trên production. Lần cập nhật file status này không chạy lại kiểm thử vì chỉ bổ sung tài liệu.
+Đã chạy lại toàn bộ `npm.cmd test` và build Pages sau sửa lỗi QA-01: 21 test gốc repository, 13 frontend và 34 backend đều đạt. TypeScript trong build và `git diff --check` đều đạt. Chi tiết 15 kịch bản tương tác nằm trong báo cáo QA; không thay thế UAT trên production.
 
 ## Lỗi và giới hạn đã biết
 
 | Nội dung | Tình trạng / ảnh hưởng |
 | --- | --- |
-| Lỗi tự động đang tái hiện | Chưa ghi nhận bài test, lỗi TypeScript hoặc build thất bại ở lần kiểm tra cuối. Vẫn cần UAT để tìm lỗi chưa được test bao phủ. |
+| QA-01: tải trùng PDF sau lưu nháp CLB | Đã tái hiện tăng từ 1 lên 2 tệp khi bấm gửi; đã sửa và có test hồi quy. Lần kiểm tra cuối không còn test/TypeScript/build thất bại. |
 | Kết nối công cụ trình duyệt | Lần kiểm tra trước báo `The browser access host is unavailable`; chưa nghiệm thu trực quan desktop/mobile. Đây là trở ngại công cụ, chưa xác định là lỗi website. |
-| Auth/Storage trên dịch vụ thật | Chưa kiểm tra luồng đầy đủ của bản mới trên môi trường thử có Supabase; quyền, callback, upload/tải và URL ký vẫn cần UAT. |
+| Auth/Storage trên dịch vụ thật | Có kiểm thử DOM → service → SQL/RLS cục bộ với Auth/Storage transport giả lập. Chưa xác nhận GoTrue, Storage HTTP, callback, URL ký hoặc dữ liệu thật. |
 | Backend chưa áp dụng migration mới | Các chức năng mới có thể báo thiếu bảng/RPC nếu chạy frontend mới với backend cũ. Cần kiểm chứng bộ frontend/schema đồng bộ trên staging. |
 | Email và backup thật | Worker chỉ qua giả lập, công cụ backup mới chạy chế độ khô. Chưa xác minh gửi/nhận thư, backup hoàn chỉnh hoặc restore thực tế. |
 | Bản tóm tắt ẩn danh | Tên file tải được đổi theo mã; hệ thống không tự xóa mọi danh tính trong nội dung/metadata PDF. Cần kiểm tra thao tác rà soát đã có. |
 | Kiểm tra minh chứng | Có kiểm tra loại/dung lượng tệp; tính hợp lệ chữ ký, thẻ sinh viên và nội dung hồ sơ vẫn do BTC rà soát. Chưa tích hợp quét mã độc tự động. Không đưa việc xây chức năng này vào danh sách việc tiếp theo của tài liệu này. |
 | Văn bản và mẫu giảng viên | Các chỗ trống số/ngày văn bản gốc được giữ nguyên. Mẫu giảng viên mới có nhãn tham khảo; cần kiểm tra hiển thị/in để tránh người dùng hiểu nhầm thành văn bản đã ban hành. |
+
+## Kết quả QA tương tác đã hoàn thành
+
+- [x] Các luồng khách, tài liệu, điều hướng, trang lỗi và chặn admin.
+- [x] Tin bài: xem trước, nháp/công bố/gỡ, ảnh/PDF, slug, tìm kiếm và phân trang.
+- [x] Diễn đàn: nhóm, minh chứng, nháp/gửi/bổ sung, snapshot, phản biện, điểm Hội đồng, xét chọn và phản hồi tham dự.
+- [x] CLB chính thức/liên kết, quyết định công nhận, danh bạ và đề nghị thay đổi tư cách.
+- [x] Sự kiện: nháp/công bố, đăng ký/chờ/hủy/chuyển lượt, điểm danh, CSV, phản hồi, kết thúc/hủy.
+- [x] Mất upload giữa chừng: thử lại giữ ID và tệp thành công, không tạo bản nháp/tệp trùng.
+- [x] Tài khoản: đăng ký, xác minh, đăng nhập, cooldown, reset/khôi phục và profile khóa trong Auth mô phỏng.
+- [x] Sửa và kiểm thử hồi quy QA-01; dùng chính đường dẫn file upload cho minh chứng tương ứng.
+
+Các ô hoàn thành trên chỉ áp dụng cho DOM/SQL test local. Các mục nghiệm thu dịch vụ và thiết bị thật bên dưới vẫn cần thực hiện.
 
 ## Các mục cần làm tiếp — chỉ kiểm thử phần đã có
 
@@ -150,6 +166,6 @@ git diff --check
 
 ## Lưu ý trước khi push nhánh phụ
 
-- Theo chỉ dẫn tiếp tục của chủ dự án, bản sửa và tài liệu này được chuẩn bị để commit/push lên `feat/svnckh-forum-2026`.
+- Bản chức năng đã push ở `c78f340` trên nhánh phụ. Các file QA và sửa lỗi bổ sung được đưa vào commit tiếp theo trên cùng nhánh phụ theo yêu cầu chủ dự án.
 - Khi có chỉ dẫn tiếp tục, chỉ đưa mã nguồn, migration bổ sung, kiểm thử và tài liệu liên quan vào commit; loại trừ secret, dữ liệu backup, output build và file có sẵn không thuộc đợt sửa.
 - Không merge vào `main`, kích hoạt workflow thủ công hoặc áp dụng migration thật chỉ vì đã push nhánh phụ.
