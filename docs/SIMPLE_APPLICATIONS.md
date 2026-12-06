@@ -1,5 +1,8 @@
 # Bản rút gọn: hồ sơ câu lạc bộ
 
+> Ghi chú 06/12/2026: Tài liệu này ghi nhận baseline trước đợt bổ sung. Xem [EXPANSION_SAFETY.md](EXPANSION_SAFETY.md) cho route mới, migration 005–007, email và sao lưu. Các câu “không thêm migration”/“ngắt router” thuộc giai đoạn refactor/rút gọn cũ, không phải giới hạn của yêu cầu mới. Chính sách admin dùng mật khẩu của migration 004 được giữ nguyên; nội dung MFA bắt buộc cho admin ở các bước lịch sử không còn mô tả chính sách hiện tại.
+
+
 ## Luồng sử dụng
 
 - Một màn đăng nhập chung. Người dùng vào trang hồ sơ CLB; admin vào quản lý hồ sơ.

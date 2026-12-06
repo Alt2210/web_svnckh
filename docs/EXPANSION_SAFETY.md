@@ -1,0 +1,90 @@
+# Triển khai bổ sung SVNCKH — bảo toàn dữ liệu hiện có
+
+Ngày chuẩn bị: 06/12/2026. Bản sửa hiện ở máy cục bộ, chưa commit/push, chưa triển khai và chưa áp dụng SQL trên Supabase thật.
+
+## Những gì đã được chuẩn bị
+
+- Trang chủ có thông báo Diễn đàn ở đầu, chuyên mục Sự kiện, bài viết nội bộ, liên kết Quy chế và danh sách thành viên.
+- Trang thông tin Diễn đàn, tài liệu gốc để tải, bản đọc trực tuyến có bảng và mẫu xác nhận giảng viên để in/lưu PDF. Mẫu mới được ghi rõ là mẫu tham khảo theo Thể lệ, không giả làm văn bản đã được BTC ban hành.
+- Hồ sơ Diễn đàn riêng: nháp, nhóm 1–3 sinh viên, đúng một người trình bày, 2–3 câu hỏi, ảnh từng người, PDF, cam kết, phiên bản và lịch sử.
+- Nhận mới đến trước `2026-12-11T00:00:00+07:00`, nghĩa là hết ngày 10/12. Bổ sung một lần, trong 24 giờ kể từ yêu cầu, có thể qua giờ đóng nhận mới theo chỉ dẫn của chủ dự án.
+- Admin rà soát, tải bài theo mã, nhập phiếu độc lập đã nhận ngoài hệ thống, cảnh báo chênh lệch quá 1,0, ghi điểm theo biên bản và xét chọn tối đa 20 nhóm. Bảng điểm không tự đoán cách gộp ba phiếu hoặc xử lý đồng điểm.
+- Các trường CLB mới nằm ở bảng bổ sung; chính thức/liên kết có điều kiện riêng. Tỉnh/thành được đối chiếu [danh sách 34 đơn vị trên Cổng Thông tin điện tử Chính phủ](https://xaydungchinhsach.chinhphu.vn/chi-tiet-34-don-vi-hanh-chinh-cap-tinh-tu-12-6-2025-119250612141845533.htm). Không tự đổi giá trị tỉnh/lĩnh vực cũ.
+- Công bố thành viên và quyết định bằng dữ liệu tối thiểu; đề nghị tạm dừng/rút tên có văn bản và hạn báo trước 15 ngày. Công bố một quyết định mới có thể thay đổi quyền/tư cách theo thao tác chủ động của admin; việc chạy migration không làm điều này với các CLB cũ.
+- Hàng đợi email riêng, trạng thái gửi trong admin, worker backend chưa được chạy. Không có email thật nào được gửi trong quá trình phát triển.
+
+## Dữ liệu được giữ thế nào
+
+1. Bốn migration 001–004 được giữ nguyên. Các file 005–007 là migration mới, mỗi file có transaction; không chạy lại các migration cũ.
+2. Migration mới không cập nhật/xóa/backfill hồ sơ CLB, tài khoản, vai trò, sự kiện, minh chứng, lịch sử hoặc phiên bản cũ. Không chuyển dữ liệu thật vào bảng mẫu.
+3. Các trigger chỉ áp dụng khi có thao tác ghi mới trong tương lai. Hồ sơ CLB trước thời điểm cài phần mở rộng vẫn đọc được và giữ hợp đồng dữ liệu cũ nếu chưa bổ sung. CLB tạo sau thời điểm cài đặt phải có thông tin theo Quy chế, kể cả khi gọi RPC cũ trực tiếp.
+4. Tệp cũ không bị ghi đè hoặc xóa. Tệp bổ sung dùng đường dẫn ngẫu nhiên mới. Phiên bản hồ sơ đã gửi lưu snapshot và không bị sửa khi bổ sung.
+5. Thư mục `supabase/` chưa được Git theo dõi đã có từ trước được giữ nguyên. Không dùng nó thay cho đường dẫn migration chuẩn `backend/supabase/migrations/`.
+6. Đã có bản ZIP mã nguồn trước chỉnh sửa trong `.local-backups/` ở thư mục gốc workspace. **ZIP này là bản dự phòng mã nguồn, không phải bản sao cơ sở dữ liệu/Storage thật.**
+
+Kiểm thử PGlite nạp dữ liệu cũ gồm tài khoản, CLB, PDF, hồ sơ đã nộp và snapshot; so sánh toàn bộ bản ghi các bảng cũ trước/sau các migration mới. Kiểm thử này không thay cho backup và restore thử trên môi trường thật.
+
+## Sao lưu trước khi áp dụng lên hệ thống thật
+
+Chuẩn bị bản sao database và toàn bộ file Storage, cùng từ một project. Database backup đơn thuần chỉ chứa metadata của Storage, không thay thế bản sao bytes của các tệp.
+
+Đã chuẩn bị `backend/scripts/backup-data.mjs`. Mặc định chạy ở chế độ khô, không gọi mạng. Khi vận hành được cho phép, đặt các biến backend bằng cơ chế secret của máy vận hành (không commit, không đưa vào `VITE_`):
+
+- `SVNCKH_DATABASE_URL`: connection string cùng project, dành cho `pg_dump`.
+- `SVNCKH_SUPABASE_URL`: URL Supabase của project.
+- `SVNCKH_SERVICE_KEY`: service key chỉ nằm ở backend.
+
+Máy cần `pg_dump` tương thích phiên bản PostgreSQL của project. Công cụ dùng quyền đọc để dump, liệt kê và tải tệp, không sửa dữ liệu nguồn. Không đưa mật khẩu vào đối số lệnh hay log.
+
+```powershell
+node backend/scripts/backup-data.mjs
+# Chỉ khi đã chuẩn bị đúng cấu hình và được phép sao lưu:
+node backend/scripts/backup-data.mjs --backup
+```
+
+Đầu ra nằm ngoài thư mục frontend/public, tại `.local-backups/data-<thời gian>/`: `database.dump`, các tệp Storage, manifest SHA-256 và cờ `complete.json`. Không có cờ hoàn tất nghĩa là backup còn thiếu; không dùng bản đó làm căn cứ triển khai. Giữ thư mục này riêng tư vì có dữ liệu cá nhân. Script chưa được chạy ở chế độ backup thật.
+
+Giảm/tạm dừng thao tác ghi trong thời gian sao lưu để database dump và file Storage nhất quán. Khôi phục thử ở project độc lập, kiểm tra số hồ sơ, quyết định, phiên bản và tải lại tệp mẫu. Không thử restore đè lên project đang dùng.
+
+## Thứ tự áp dụng sau khi backup đã được kiểm chứng
+
+1. Thử trên project staging với dữ liệu đã bảo vệ. Áp dụng 005 → 006 → 007 sau 004, mỗi file một lần. Không chạy bootstrap-admin và không tạo lại tài khoản người dùng.
+2. So sánh số lượng/bản ghi các bảng cũ trước và sau, kiểm tra quyền Auth/Storage. Phần mở rộng thêm bảng/bucket/hàm/policy/trigger mới; không thay nội dung các hàm nghiệp vụ cũ.
+3. Triển khai frontend cùng bộ schema mới. Frontend mới gọi các RPC mới, vì vậy không đưa frontend này lên production khi chưa có các migration bổ sung.
+4. Thử luồng người nộp/BTC bằng dữ liệu thử trên staging, đủ nộp/bổ sung/xét chọn, tin bài, CLB chính thức/liên kết, tệp riêng tư và danh sách công khai.
+5. Chỉ công bố dữ liệu thành viên cũ khi admin chọn CLB và ghi quyết định cụ thể. Không tự công khai cả bảng CLB hoặc minh chứng.
+
+Nếu frontend mới có lỗi, khôi phục bản frontend trước từ Git/ZIP; giữ nguyên bảng và tệp mới để điều tra. Không dùng `DROP`, `TRUNCATE` hoặc restore ghi đè để hoàn tác nhanh. Bản ghi cũ đã được người dùng chủ động cập nhật trong vận hành phải xử lý theo lịch sử và quyết định tương ứng.
+
+## Email nghiệp vụ
+
+SMTP xác minh tài khoản và email kết quả là hai luồng riêng. Hàng đợi mới chỉ được tạo bởi các thay đổi hồ sơ sau khi áp dụng 007; không tự gửi thư cho các hồ sơ lịch sử.
+
+Worker `backend/scripts/send-forum-mail.mjs` dùng API Resend theo [hướng dẫn gửi email](https://resend.com/docs/api-reference/emails/send-email), nhận thêm `SVNCKH_RESEND_KEY` và `SVNCKH_MAIL_FROM` (sender đã xác minh). Gửi nội dung plain text tới email đã xác minh của tài khoản nộp hồ sơ, kèm nhận xét và liên kết mở hồ sơ. Không gửi ảnh/thẻ sinh viên hoặc danh tính chuyên gia qua thư.
+
+```powershell
+node backend/scripts/send-forum-mail.mjs
+# Chỉ ở máy backend được cấu hình, sau kiểm thử email:
+node backend/scripts/send-forum-mail.mjs --send
+```
+
+Mỗi lần chạy xử lý tối đa 20 jobs. Đặt lịch ở backend sau khi kiểm thử; không chạy trong GitHub Pages/frontend. Việc tạo lịch chưa được thực hiện. Worker claim từng job bằng khóa hàng và mã phiên, tránh hai worker xử lý cùng lượt. Dùng [Idempotency-Key của Resend](https://resend.com/docs/dashboard/emails/idempotency-keys), giữ nguyên nội dung/sender khi retry. Tự retry tối đa 5 lần trong cửa sổ 23 giờ từ lần thử đầu; không tự retry quá cửa sổ 24 giờ của nhà cung cấp để tránh gửi lặp trong trường hợp không rõ kết quả. Job hết giới hạn cần người vận hành đối chiếu log Resend trước khi quyết định tiếp.
+
+Trạng thái `pending/sending/failed` không được hiển thị thành đã gửi. Trước mốc kết quả 14/12, kiểm tra cả nhóm được chọn, dự bị và không được chọn. Worker hiện chỉ qua kiểm thử giả lập HTTP, chưa gửi thư thật.
+
+## Giới hạn và phần cần vận hành tiếp
+
+- Kênh điều khiển trình duyệt không khả dụng trong lần làm việc này; chưa nghiệm thu trực quan desktop/mobile hoặc thao tác Auth/Storage thật. Có kiểm tra kết xuất HTML độc lập không dùng dữ liệu thật.
+- Cần kiểm tra thực tế SMTP, sender/Resend, worker và thời hạn lưu dữ liệu theo chính sách đơn vị. Không tự chọn chính sách lưu/xóa ảnh thẻ sinh viên.
+- Phản biện kín dùng bản tóm tắt được BTC rà soát cả nội dung và metadata. Hệ thống đổi tên bản tải theo mã, **không tuyên bố tự xóa mọi danh tính trong PDF**. Chuyên gia nhận bài và gửi phiếu ngoài hệ thống; không cần cấp admin cho chuyên gia.
+- MIME/dung lượng/loại tệp được kiểm tra theo cấu hình, nhưng chưa tích hợp dịch vụ quét mã độc hoặc xác minh chữ ký/thẻ tự động. Rà soát nghiệp vụ vẫn do BTC thực hiện.
+- Hệ thống quản trị thành viên nội bộ CLB, thư viện học liệu, chuyên gia/cố vấn, quản lý dự án tổng quát và các mục P2 còn lại không được tự đưa trở lại phạm vi đợt gấp.
+- Mẫu xác nhận giảng viên mới là bản tham khảo theo Thể lệ; các văn bản gốc giữ nguyên chỗ trống số/ngày, không tự điền thông tin ban hành.
+
+## Kiểm tra cục bộ
+
+Từ `main`: `npm.cmd test`, `npm.cmd run typecheck`, `npm.cmd run build:pages`.
+
+Kiểm thử dùng PGlite/giả lập HTTP và server render, không sửa Supabase thật, không đăng ký tài khoản thật và không gửi email thật. Build không tự publish. Các giới hạn vận hành ở trên cần được kiểm tra trước khi mở nhận hồ sơ trên bản triển khai mới.
+
+Kết quả cuối ngày 06/12/2026: **52/52 kiểm thử đạt** (5 kiến trúc/kết xuất công khai, 13 frontend, 34 backend); kiểm tra TypeScript và build Pages thành công; `git diff --check` không có lỗi. SHA-256 xác nhận bốn migration 001–004 giữ nguyên so với ZIP trước sửa và ba bản Word trong public giống nguyên byte với tài liệu nguồn. Chưa chạy backup dữ liệu thật, migration thật, mail worker ở chế độ gửi hoặc triển khai ra ngoài.

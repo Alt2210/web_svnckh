@@ -1,5 +1,8 @@
 # Thiết lập Supabase — SVNCKH-NET
 
+> Ghi chú 06/12/2026: Tài liệu này ghi nhận baseline trước đợt bổ sung. Xem [EXPANSION_SAFETY.md](EXPANSION_SAFETY.md) cho route mới, migration 005–007, email và sao lưu. Các câu “không thêm migration”/“ngắt router” thuộc giai đoạn refactor/rút gọn cũ, không phải giới hạn của yêu cầu mới. Chính sách admin dùng mật khẩu của migration 004 được giữ nguyên; nội dung MFA bắt buộc cho admin ở các bước lịch sử không còn mô tả chính sách hiện tại.
+
+
 Để chuyển email đăng ký/khôi phục sang SMTP Resend, xem [AUTH_EMAIL_RESEND.md](AUTH_EMAIL_RESEND.md). Việc cấp key Resend chưa tự kích hoạt Custom SMTP: cần sender domain đã Verified và lưu cấu hình SMTP trong Supabase.
 
 Project Supabase: `tyitjqomfpfniwcgmnkr`. URL và Publishable key đã được cấu hình trong `.env.local` (không được Git theo dõi).

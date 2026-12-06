@@ -13,8 +13,8 @@ import { EventCard, EventTag } from './EventsPage';
 function useOrganizerData() {
   const auth = useAuth();
   const admin = auth.roles.includes('admin');
-  const query = useAsyncData(() => loadOrganizerEvents(auth.session!.user.id, admin && auth.aal2), `${auth.session!.user.id}:${admin}:${auth.aal2}`);
-  return { ...query, admin: admin && auth.aal2, needsMfa: admin && !auth.aal2 };
+  const query = useAsyncData(() => loadOrganizerEvents(auth.session!.user.id, admin), `${auth.session!.user.id}:${admin}:${auth.aal2}`);
+  return { ...query, admin, needsMfa: false };
 }
 
 export default function EventManagementPage() {
@@ -47,7 +47,7 @@ export default function EventManagementPage() {
 
 export function EventEditorPage({ id }: { id?: string }) {
   const auth = useAuth();
-  const admin = auth.roles.includes('admin') && auth.aal2;
+  const admin = auth.roles.includes('admin');
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const query = useAsyncData(() => loadEventEditor(id, auth.session!.user.id, admin), `${id || 'new'}:${auth.session!.user.id}:${admin}`);
   async function save(e: FormEvent<HTMLFormElement>) {

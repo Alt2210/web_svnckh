@@ -4,6 +4,7 @@ import { loadAccount } from '../services/profiles.service';
 import { readableError } from '../lib/errors';
 import { navigate } from '../lib/navigation';
 import type { Profile, StaffRole } from '../types/domain';
+import { destinationFor,rememberedDestination,clearDestination } from '../lib/auth-destination';
 
 interface AuthState {
   session: Session | null; profile: Profile | null; roles: StaffRole[]; loading: boolean; error: string; aal2: boolean;
@@ -32,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!result.session) setLoading(false);
       if (result.passwordSetup) navigate('/dat-lai-mat-khau', true);
       else if (result.callbackError && !result.session) navigate('/dang-nhap', true);
+      else if (result.session && destinationFor(rememberedDestination())) { const to=destinationFor(rememberedDestination())!;clearDestination();navigate(to,true); }
     });
     const unsubscribe = subscribeAuth((event, next) => {
       setSession(next);
@@ -60,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     await signOutSession();
+    clearDestination();
     setSession(null); setProfile(null); setRoles([]); navigate('/');
   }
   return <AuthContext.Provider value={{ session, profile, roles, loading, error, aal2, refresh, signOut, callbackError, dismissCallbackError: () => setCallbackError('') }}>{children}</AuthContext.Provider>;

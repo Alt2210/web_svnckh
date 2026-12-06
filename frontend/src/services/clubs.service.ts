@@ -1,6 +1,7 @@
 import { database } from '../integrations/supabase/client';
 import { callRpc } from './request';
 import type { Application, ApplicationEvent, ApplicationVersion, Club, ClubDocument, ClubInput, Round } from '../types/domain';
+import type { ClubRegistration } from '../lib/club-registration';
 
 export async function listMyClubs(userId: string) {
   const { data, error } = await database().from('clubs').select('*').eq('owner_id', userId).order('created_at', { ascending: false });
@@ -14,15 +15,18 @@ export async function eligibleClubs(userId: string) {
 }
 export async function loadClubDetails(id?: string) {
   const client = database();
-  const [club, documents, applications, rounds] = await Promise.all([
+  const [club, documents, applications, rounds, registration] = await Promise.all([
     id ? client.from('clubs').select('*').eq('id', id).single() : Promise.resolve({ data: null, error: null }),
     id ? client.from('club_documents').select('*').eq('club_id', id).order('created_at') : Promise.resolve({ data: [], error: null }),
     id ? client.from('applications').select('*').eq('club_id', id).order('submitted_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
     client.from('application_rounds').select('*').eq('is_open', true).order('opens_at', { ascending: false }),
+    id ? client.from('club_registration_details').select('payload').eq('club_id', id).maybeSingle() : Promise.resolve({ data: null, error: null }),
   ]);
   for (const result of [club, documents, applications, rounds]) if (result.error) throw result.error;
-  return { club: club.data as Club | null, documents: documents.data as ClubDocument[], applications: applications.data as Application[], rounds: rounds.data as Round[] };
+  if (registration.error && !['42P01', 'PGRST205'].includes(registration.error.code)) throw registration.error;
+  return { club: club.data as Club | null, documents: documents.data as ClubDocument[], applications: applications.data as Application[], rounds: rounds.data as Round[], registration: registration.data?.payload as ClubRegistration | undefined };
 }
+export const saveClubExtended = (id: string | undefined, club: ClubInput, details: ClubRegistration) => callRpc<string>('save_club_extended', { p_id: id || null, p_payload: club, p_details: details });
 export const saveClub = (id: string | undefined, club: ClubInput) => callRpc<string>('save_club', { p_id: id || null, p_payload: club });
 export const submitClub = (id: string, roundId: string) => callRpc('submit_club', { p_club: id, p_round: roundId });
 export const submitClubBasic = (id: string) => callRpc('submit_club_basic', { p_club: id });

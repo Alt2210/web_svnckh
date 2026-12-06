@@ -1,5 +1,15 @@
 # SVNCKH-NET
 
+## Bản bổ sung đang chuẩn bị (06/12/2026)
+
+Mã nguồn cục bộ đã có Tin tức – Sự kiện, thông tin/hồ sơ Diễn đàn 2026, mở rộng hồ sơ CLB, danh sách thành viên và hàng đợi email. Các bảng mới tách riêng, migration 001–004 giữ nguyên; chưa áp dụng lên Supabase thật và chưa publish. Không triển khai frontend mới trước khi backup/restore thử và áp dụng migration 005 → 006 → 007. Xem [thay đổi, sao lưu và vận hành](docs/EXPANSION_SAFETY.md).
+
+Nhận mới Diễn đàn đến hết ngày 10/12/2026 (giờ Việt Nam); bổ sung một lần trong 24 giờ kể từ yêu cầu. Route công khai `/#/su-kien`, hồ sơ `/#/dien-dan/2026/ho-so`, thành viên `/#/thanh-vien`. Admin có các tab CLB, Diễn đàn, Tin tức, Sự kiện thường và Công bố thành viên.
+
+## Nền tảng trước đợt bổ sung
+
+Các phần mô tả bản rút gọn dưới đây ghi nhận baseline trước đợt bổ sung. Những route đã được khôi phục và chức năng mới được mô tả trong tài liệu mở rộng phía trên.
+
 Bản rút gọn tập trung hồ sơ CLB ở một trang riêng `/#/clb` và một trang admin duyệt/quản lý hồ sơ. Các màn hoạt động được giữ code nhưng ngắt kết nối. Migration 003 đã được người dùng áp dụng và kiểm tra qua API; không chạy lại. Xem [luồng hồ sơ rút gọn](docs/SIMPLE_APPLICATIONS.md).
 
 React + TypeScript nằm trong `frontend/`; backend Supabase (Auth, PostgreSQL RPC/RLS, Storage) nằm trong `backend/`. Dự án dùng npm workspaces với một lockfile tại `main`.

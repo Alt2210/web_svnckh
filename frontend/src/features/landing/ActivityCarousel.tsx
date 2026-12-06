@@ -64,7 +64,7 @@ export function ActivityCarousel({ items }: { items: Activity[] }) {
         {items.map((item, index) => (
           <article className={`activity-card activity-${index + 1}`} key={item.id}>
             <div className="activity-art"><img className="activity-poster" src={`${import.meta.env.BASE_URL}${item.image}`} alt={item.imageAlt} /><span className="activity-art-index">0{index + 1} / 0{items.length}</span></div>
-            <div className="activity-card-copy"><span className="card-tag">{item.tag}</span><h3>{item.title}</h3><p>{item.text}</p><ul className="activity-details">{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul><a href={item.source} target="_blank" rel="noreferrer" aria-label={`Đọc thêm về ${item.title}`}><SymbolIcon glyph="↗" /></a></div>
+            <div className="activity-card-copy"><span className="card-tag">{item.tag}</span><h3>{item.title}</h3><p>{item.text}</p><ul className="activity-details">{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul><a href={`#/tin-tuc/${item.id}`} aria-label={`Đọc thêm về ${item.title}`}><SymbolIcon glyph="↗" /></a></div>
           </article>
         ))}
       </div>

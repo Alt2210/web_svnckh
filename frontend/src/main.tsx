@@ -16,3 +16,6 @@ void initializeAuth();
 createRoot(document.getElementById('root')!).render(
   <StrictMode><Router><AuthProvider><App /></AuthProvider></Router></StrictMode>,
 );
+
+import './styles/events.css';
+import './styles/expansion.css';

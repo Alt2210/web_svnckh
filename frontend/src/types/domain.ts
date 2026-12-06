@@ -5,7 +5,7 @@ export type ClubInput = Pick<Club, 'name' | 'abbreviation' | 'university' | 'pro
 export interface Round { id: string; title: string; opens_at: string; closes_at: string; instructions: string; is_open: boolean }
 export interface Application { id: string; club_id: string; round_id: string; code: string; status: string; version: number; submitted_at: string }
 export interface ApplicationEvent { id: string; application_id: string; status: string; note: string; deadline: string | null; created_at: string }
-export interface ApplicationVersion { id: string; application_id: string; version: number; snapshot: { club: Club; documents: ClubDocument[] }; created_at: string }
+export interface ApplicationVersion { id: string; application_id: string; version: number; snapshot: { club: Club; documents: ClubDocument[]; registration_details?: {payload: import('../lib/club-registration').ClubRegistration;consented_at:string;consent_version:string}|null }; created_at: string }
 export interface ClubDocument { id: string; club_id: string; path: string; file_name: string; created_at: string }
 export interface AuditLog { id: number; actor_id: string; action: string; resource_id: string; detail: Record<string, unknown>; created_at: string }
 export const statusLabels: Record<string, string> = { active: 'Đang hoạt động', locked: 'Đã khóa', archived: 'Đã lưu trữ', not_recognized: 'Chưa công nhận', recognized: 'Được công nhận', suspended: 'Tạm đình chỉ', revoked: 'Đã thu hồi', draft: 'Bản nháp', submitted: 'Đã nộp', under_review: 'Đang thẩm định', need_revision: 'Cần bổ sung', resubmitted: 'Đã nộp lại', recommended: 'Đề xuất công nhận', approved: 'Đã phê duyệt', rejected: 'Từ chối' };

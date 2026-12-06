@@ -27,14 +27,10 @@ export async function listRounds() {
 export interface RoundInput { title: string; opens_at: string; closes_at: string; instructions: string; is_open: boolean }
 export const saveRound = (round: RoundInput) => callRpc('save_round', { p_title: round.title, p_opens: round.opens_at, p_closes: round.closes_at, p_instructions: round.instructions, p_open: round.is_open });
 export const toggleRound = (id: string, open: boolean) => callRpc('toggle_round', { p_round: id, p_open: open });
-export async function listApplications() {
-  const [apps, clubs] = await Promise.all([database().from('applications').select('*').order('submitted_at', { ascending: false }).limit(100), database().from('clubs').select('*').order('name')]);
-  for (const result of [apps, clubs]) if (result.error) throw result.error;
-  return { apps: apps.data as Application[], clubs: clubs.data as Club[] };
-}
+export const listApplications = (page=0, search='', status='') => callRpc<{apps:Application[];clubs:Club[];total:number}>('list_club_applications', {p_page:page,p_search:search,p_status:status});
 export interface ReviewInput { status: string; note: string; deadline: string | null; document_no: string; effective_at: string | null }
 export const reviewApplication = (id: string, review: ReviewInput) => callRpc('review_application', { p_application: id, p_status: review.status, p_note: review.note, p_deadline: review.deadline, p_document_no: review.document_no, p_effective_at: review.effective_at });
-export const reviewClubApplication = (id: string, review: ReviewInput) => callRpc('admin_review_club_application', { p_application: id, p_status: review.status, p_note: review.note, p_deadline: review.deadline, p_document_no: review.document_no, p_effective_at: review.effective_at });
+export const reviewClubApplication = (id: string, review: ReviewInput) => callRpc('review_club_extended', { p_application: id, p_status: review.status, p_note: review.note, p_deadline: review.deadline, p_document_no: review.document_no, p_effective_at: review.effective_at });
 export async function listAuditLogs() {
   const { data, error } = await database().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(100);
   if (error) throw error;

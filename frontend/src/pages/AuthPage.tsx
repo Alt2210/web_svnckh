@@ -6,6 +6,7 @@ import { useEmailCooldown } from '../hooks/useEmailCooldown';
 import { readableError } from '../lib/errors';
 import { navigate, useRoute } from '../lib/navigation';
 import { Notice } from '../components/PortalLayout';
+import { destinationFor,rememberDestination,rememberedDestination,clearDestination } from '../lib/auth-destination';
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset';
 const content: Record<Mode, [string, string, string]> = {
@@ -17,7 +18,8 @@ const content: Record<Mode, [string, string, string]> = {
 
 export default function AuthPage({ mode }: { mode: Mode }) {
   const auth = useAuth();
-  const nextClub = new URLSearchParams(useRoute().split('?')[1] || '').get('next') === 'clb';
+  const nextParam = new URLSearchParams(useRoute().split('?')[1] || '').get('next') || rememberedDestination();
+  const nextDestination = destinationFor(nextParam);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -29,8 +31,9 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   const emailAction = mode === 'register' || mode === 'forgot';
   const [title, description, button] = content[mode];
   useEffect(() => {
-    if (auth.session && !auth.loading && ['login', 'register'].includes(mode)) navigate(nextClub ? '/clb' : auth.roles.includes('admin') ? '/admin/ho-so' : '/clb', true);
-  }, [auth.session, auth.loading, auth.roles, mode, nextClub]);
+    rememberDestination(nextParam);
+    if (auth.session && !auth.loading && ['login', 'register'].includes(mode)) { clearDestination(); navigate(nextDestination || (auth.roles.includes('admin') ? '/admin/ho-so' : '/clb'), true); }
+  }, [auth.session, auth.loading, auth.roles, mode, nextParam, nextDestination]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,8 +87,8 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         {emailAction && cooldown > 0 && <p className="auth-email-pause">Tạm dừng yêu cầu email tiếp theo trong {cooldown} giây. Nếu đã nhận được thư, bạn có thể mở liên kết ngay.</p>}
         <button className="p-btn" disabled={!isConfigured || busy || (emailAction && cooldown > 0) || (mode === 'reset' && !auth.session)}>{busy ? 'Đang xử lý…' : emailAction && cooldown > 0 ? `Vui lòng chờ ${cooldown}s` : button}<ArrowUpRight size={18} /></button>
       </fieldset></form>}
-      {mode === 'login' && <div className="auth-links"><a href="#/quen-mat-khau">Quên mật khẩu?</a><a href={nextClub ? "#/dang-ky?next=clb" : "#/dang-ky"}>Tạo tài khoản</a></div>}
-      {['register', 'forgot', 'reset'].includes(mode) && <p className="auth-switch">Đã có tài khoản? <a href={nextClub ? "#/dang-nhap?next=clb" : "#/dang-nhap"}>Đăng nhập</a></p>}
+      {mode === 'login' && <div className="auth-links"><a href="#/quen-mat-khau">Quên mật khẩu?</a><a href={nextDestination ? `#/dang-ky?next=${nextParam}` : '#/dang-ky'}>Tạo tài khoản</a></div>}
+      {['register', 'forgot', 'reset'].includes(mode) && <p className="auth-switch">Đã có tài khoản? <a href={nextDestination ? `#/dang-nhap?next=${nextParam}` : '#/dang-nhap'}>Đăng nhập</a></p>}
     </div></main>
   </div>;
 }
