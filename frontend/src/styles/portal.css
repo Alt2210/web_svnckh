@@ -43,6 +43,9 @@
 .p-form > .p-btn, .p-form fieldset > .p-btn { justify-self: start; }
 .p-form .p-checkbox { display: flex; align-items: flex-start; gap: 11px; font-size: 12px; font-weight: 400; color: #61718a; }
 .p-checkbox input { width: 17px; height: 17px; flex-shrink: 0; margin-top: 4px; accent-color: #063e91; }
+.p-checkbox a { color: #063e91; text-decoration: underline; text-underline-offset: 3px; }
+.p-checkbox a:hover { color: #0a5eac; }
+.p-checkbox a:focus-visible { outline: 2px solid #1689e3; outline-offset: 3px; border-radius: 2px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .form-card { max-width: 850px; }.form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .password-field { position: relative; display: block; }.password-field input { padding-right: 49px!important; }.password-field button { position: absolute; right: 4px; top: 4px; bottom: 4px; width: 42px; border: 0; background: transparent; color: #62768f; cursor: pointer; display: grid; place-items: center; }
