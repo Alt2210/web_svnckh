@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace @svnckh/frontend",
+    "dev:qa": "node scripts/dev-qa.mjs",
     "typecheck": "npm run typecheck --workspace @svnckh/frontend",
     "test": "node --test tests/*.test.mjs && npm run test --workspaces --if-present",
     "build": "npm run build --workspace @svnckh/frontend",

@@ -1,5 +1,57 @@
 # Kết quả kiểm thử SVNCKH trên local
 
+## Cập nhật 06/12/2026: đồng nhất giao diện Admin
+
+- Goal: rà giao diện Admin trực tiếp trên Chrome, thống nhất với theme portal hiện có; không thêm tính năng hoặc chỉnh dữ liệu nghiệp vụ.
+- Missions đã hoàn thành: thay tab xanh lá bằng điều hướng xanh của portal; đồng bộ cỡ chữ, khoảng cách, input/select, nút, bảng và trạng thái rỗng. Danh sách sự kiện dùng bảng quản trị thay thẻ ảnh lớn; cấu hình carousel thu gọn bằng details có sẵn. Ô tìm CLB và phân trang Admin dùng lại lớp giao diện hiện có. Đặt các ô tải tệp trước nút lưu thông tin sự kiện.
+- File liên quan: PortalLayout.tsx, EventManagementPage.tsx, EventHighlightsEditor.tsx, ApplicationAdminPage.tsx, ForumAdminPage.tsx, DirectoryPage.tsx, styles/portal.css và tests/local-workflows.test.mjs.
+- Trạng thái: đã xem trực quan desktop trên Chrome cho Hồ sơ CLB, Sự kiện, Tin tức (cả mở bộ soạn), Người dùng và Công bố thành viên; kiểm tra mở/đóng cấu hình carousel. Đã xác nhận ô tìm CLB sau chỉnh sửa. Chỉ dùng dữ liệu giả tại QA 5191/54331; không ghi Supabase thật, không push/deploy.
+- Kiểm thử: chạy chọn lọc 4 luồng UI/service/SQL cô lập: quản trị sự kiện, người tham gia, hủy sự kiện, tích hợp biểu mẫu–carousel–tin tức–CSV/ZIP; 4/4 luồng đạt (Node báo 5 pass gồm test cha, 13 ca ngoài phạm vi được bỏ qua chủ động). Selector test được đổi từ card sang hàng bảng tương ứng. Lần chạy đầu lỗi selector cũ; đã sửa và chạy lại đạt. Kết quả 73/73 ở mục trước thuộc lần chạy toàn bộ trước đợt giao diện này.
+- Build Pages/TypeScript và git diff --check: đạt.
+- Lỗi còn biết: chưa phát hiện lỗi ở phạm vi vừa kiểm tra.
+- Cần làm tiếp (chỉ test): kiểm tra hiển thị trên điện thoại thật, các bảng nhiều dòng/tên dài; kiểm tra các trạng thái rỗng/đang tải/lỗi và quyền người dùng trên staging riêng; kiểm tra backup/restore trước khi áp dụng migration vào môi trường thật.
+
+
+## Cập nhật: tổ chức Admin và carousel tối đa 5 sự kiện
+
+Toàn bộ bộ test: **73/73 đạt, 0 lỗi, 0 bỏ qua** (26 root, 13 frontend, 34 backend). Build Pages/TypeScript và whitespace đạt. Các con số 71/68 bên dưới là đợt trước.
+
+- SQL/RLS: chọn 5 sự kiện và giữ thứ tự; từ chối thứ 6, mã trùng, người dùng thường/khách; thao tác lỗi giữ cấu hình cũ; ghim không đổi thành viên/thứ tự carousel; sự kiện hủy bị ẩn khỏi carousel công khai; bỏ chọn hết được phép.
+- Kiểm chứng dữ liệu: áp dụng lại 008–010 và so sánh toàn bộ bản ghi public cùng metadata Storage có sẵn, không phát hiện thay đổi dữ liệu. Chưa thay thế kiểm tra backup/restore thật.
+- DOM: đúng 5 mục quản trị, form đi theo sự kiện; chọn/lưu carousel trong Admin; gộp và mở sửa bài của bộ soạn cũ cùng bài mới; giữ `kind` gốc trong DB; đăng ký, danh sách chờ, CSV/ZIP trong đúng sự kiện.
+- SSR: carousel có cấu trúc và nút chọn tối đa 5 slide; hàm lấy slide giữ thứ tự và chỉ lấy sự kiện công khai đã công bố; tách trang tin/sự kiện, phân loại bài cũ ở Tin tức. Hồi quy toàn bộ các luồng hiện hữu đạt.
+- Sau khi dùng chung cấu hình menu cho dropdown và thanh Admin, chạy thêm ca DOM tích hợp kiểm tra cả hai menu đúng 5 liên kết; kết quả ghi trong `.admin-dropdown-test.log` (log local được Git ignore).
+- QA mới dùng 5191/54331 để giữ dữ liệu của các phiên QA trước. Không truy cập/ghi Supabase thật, không gửi email, không push hoặc deploy. Có 3 sự kiện và bài viết giả ở hai schema để xem thử.
+- Ghi nhận trước đợt rà theme ở trên: chưa xác nhận trực quan đợt Admin mới: Chrome đang bị thu nhỏ và công cụ CUA không khôi phục được trạng thái; không coi DOM/SSR là kiểm tra hiển thị trên trình duyệt/mobile thật.
+
+## Cập nhật form liền mạch và giữ trường theo Thể lệ
+
+- Đã xem trên Chrome: câu hỏi cùng một khối trắng, chia mục bằng tiêu đề/đường kẻ; không còn card cho từng câu.
+- Mẫu Diễn đàn có đề tài/lĩnh vực, 02–03 câu hỏi, thông tin nhóm 01–03 người, tóm tắt IEEE 02–04 trang, xác nhận giảng viên, minh chứng và cam kết. Bổ sung ngành học/năm học/CLB tùy chọn vào phần thành viên; giữ các trường liên hệ và ảnh hiện hữu.
+- Kiểm thử mẫu xác nhận bổ sung không thay câu hỏi cũ và dùng lại không tạo trùng. Ca DOM mới đọc câu trả lời cũ (đề tài, ngành/năm/CLB, câu hỏi riêng), kiểm tra đủ trường/tệp và đổi số thành viên mà không ghi lại dữ liệu đã lưu: đạt.
+- Luồng tích hợp sự kiện/form/xuất CSV–ZIP hiện hữu được chạy chọn lọc lại: đạt. Build Pages, TypeScript, ca render/mẫu và whitespace đạt. Đây là kiểm thử chọn lọc cho đợt UI; kết quả toàn bộ 71 test bên dưới thuộc đợt tích hợp trước.
+- Không sửa SQL hoặc dữ liệu Supabase thật trong đợt UI. Chỉ nối các trường còn thiếu vào form của bản QA riêng cổng 54330; không xóa trường/câu trả lời cũ.
+
+## Cập nhật: tích hợp TRK95 và UI Tin tức – Sự kiện
+
+Đã đối chiếu commit `4d1f3930be3711a5c02263917de908a8af8d6f51` và báo cáo `Bao_cao_web_svnckh_2026-12-06.md`. Toàn bộ bộ test mới: **71/71 đạt, 0 lỗi, 0 bỏ qua** (24 root, 13 frontend, 34 backend). Số 68 bên dưới là đợt trước.
+
+Các ca bổ sung đã kiểm chứng:
+
+- Migration 001–009 chạy trên PGlite cô lập. Áp dụng lại 008–009 và so sánh toàn bộ bản ghi public/metadata Storage có sẵn: không thay đổi dữ liệu.
+- Ghim/nổi bật độc lập; người dùng thường không thao tác được; đổi nội dung nổi bật không bỏ ghim trước đó.
+- Form bắt buộc/lựa chọn/cam kết, chưa đăng nhập, chặn RPC cũ bỏ qua form. Form và đăng ký chỗ cùng transaction; gửi lại giữ mã và một lượt; đầy thì chờ, hủy chuyển lượt.
+- Đóng đăng ký làm rollback câu trả lời, kể cả với người đã có lượt đăng ký; ca SQL liên quan đã được chạy lại sau sửa cuối.
+- DOM tích hợp: admin dùng mẫu/mở form/ghim/nổi bật, tạo tin kèm ảnh; hai người điền form; admin xem hai bản ghi, xuất CSV/ZIP hành chính.
+- Sửa lối đăng nhập từ sự kiện/form để quay lại đúng sự kiện sau đăng nhập; chỉ nhận mã UUID trong danh sách đích nội bộ, không nhận URL ngoài. Đã chạy lại ca render và luồng DOM tích hợp cho thay đổi này.
+- Lưu trường/đơn vị trong hồ sơ cá nhân và hiển thị đúng ở quản lý người dùng.
+- Tìm kiếm/phân trang/loại nội dung với bài cũ và mới; lọc ngày Việt Nam, ưu tiên ghim, sắp xếp. Bài tin có cùng tên Diễn đàn không che mất sự kiện; ca render/lọc đã chạy lại sau sửa cuối.
+- Hồi quy các luồng CLB, Diễn đàn, Auth mô phỏng và sự kiện hiện hữu; build Pages (gồm TypeScript), cú pháp script QA và `git diff --check` đạt. Migration 001–007 không đổi so với HEAD.
+
+Đã xem trực quan trên **Chrome desktop** qua cửa sổ trình duyệt: bộ lọc trái/lưới ba cột, tìm “Diễn đàn” + áp dụng còn một kết quả, xóa bộ lọc về danh sách. Kênh browser riêng báo host không khả dụng; đã dùng Computer Use với Chrome. Chưa coi là nghiệm thu mobile hoặc tất cả thao tác trên trình duyệt thật.
+
+Không chạy migration vào Supabase thật, không gửi thư thật, không push/merge/deploy. QA riêng dùng `5190/54330`, giữ phiên thử cũ của người dùng. Các bước staging/backup/Storage/email/Auth thật còn lại nằm trong `status.md`. Chưa xác minh production có migration TRK95 gốc hay chưa.
+
 Ngày thực hiện: **06/12/2026**, giờ Việt Nam. Nhánh làm việc: `feat/svnckh-forum-2026`. Mã nền đã push trước đợt QA: `c78f340`.
 
 Đã chạy lại toàn bộ bộ test sau khi sửa lỗi phát hiện trong đợt này: **68/68 test đạt, không có test bỏ qua hoặc thất bại**. TypeScript, build Pages và kiểm tra whitespace đều đạt. Con số này gồm cả test đơn vị, kiểm thử nghiệp vụ và test cha; không có nghĩa là 68 thao tác người dùng độc lập.
@@ -97,3 +149,9 @@ Các file test mới: `tests/local-workflows.test.mjs`, `tests/helpers/local-sup
 - Áp dụng migration bổ sung và UAT trên staging có schema/frontend đồng bộ. Không dùng production làm nơi tạo dữ liệu test.
 
 Đây là các bước kiểm chứng phần đã có, không phải đề xuất tạo tính năng mới. Bộ test, bản sửa lỗi và báo cáo được chuẩn bị để cập nhật lên nhánh phụ theo yêu cầu chủ dự án. Không merge vào main, không deploy và không thay đổi dữ liệu thật.
+
+## Chuẩn bị đưa lên main ngày 06/12/2026
+
+- Toàn bộ test mới nhất: 73/73 đạt, không bỏ qua; build Pages/TypeScript đạt.
+- Chỉ đưa mã nguồn, migration và tài liệu QA lên Git. Dữ liệu sự kiện/tin tức/tài khoản giả nằm trong database QA ở bộ nhớ, không được xuất hay đưa vào website thật. Không đưa .env, bootstrap-admin.sql hoặc bản backup lên Git.
+- Không chạy migration lên Supabase thật và không thay đổi/xóa sự kiện, tin tức thật. Workflow main tự build/test rồi deploy Pages. Các chức năng phụ thuộc migration 008–010 cần được vận hành database riêng.

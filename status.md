@@ -1,5 +1,17 @@
 # Trạng thái chỉnh sửa website SVNCKH
 
+## Cập nhật 06/12/2026: đồng nhất giao diện Admin
+
+- Goal: rà giao diện Admin trực tiếp trên Chrome, thống nhất với theme portal hiện có; không thêm tính năng hoặc chỉnh dữ liệu nghiệp vụ.
+- Missions đã hoàn thành: thay tab xanh lá bằng điều hướng xanh của portal; đồng bộ cỡ chữ, khoảng cách, input/select, nút, bảng và trạng thái rỗng. Danh sách sự kiện dùng bảng quản trị thay thẻ ảnh lớn; cấu hình carousel thu gọn bằng details có sẵn. Ô tìm CLB và phân trang Admin dùng lại lớp giao diện hiện có. Đặt các ô tải tệp trước nút lưu thông tin sự kiện.
+- File liên quan: PortalLayout.tsx, EventManagementPage.tsx, EventHighlightsEditor.tsx, ApplicationAdminPage.tsx, ForumAdminPage.tsx, DirectoryPage.tsx, styles/portal.css và tests/local-workflows.test.mjs.
+- Trạng thái: đã xem trực quan desktop trên Chrome cho Hồ sơ CLB, Sự kiện, Tin tức (cả mở bộ soạn), Người dùng và Công bố thành viên; kiểm tra mở/đóng cấu hình carousel. Đã xác nhận ô tìm CLB sau chỉnh sửa. Chỉ dùng dữ liệu giả tại QA 5191/54331; không ghi Supabase thật, không push/deploy.
+- Kiểm thử: chạy chọn lọc 4 luồng UI/service/SQL cô lập: quản trị sự kiện, người tham gia, hủy sự kiện, tích hợp biểu mẫu–carousel–tin tức–CSV/ZIP; 4/4 luồng đạt (Node báo 5 pass gồm test cha, 13 ca ngoài phạm vi được bỏ qua chủ động). Selector test được đổi từ card sang hàng bảng tương ứng. Lần chạy đầu lỗi selector cũ; đã sửa và chạy lại đạt. Kết quả 73/73 ở mục trước thuộc lần chạy toàn bộ trước đợt giao diện này.
+- Build Pages/TypeScript và git diff --check: đạt.
+- Lỗi còn biết: chưa phát hiện lỗi ở phạm vi vừa kiểm tra.
+- Cần làm tiếp (chỉ test): kiểm tra hiển thị trên điện thoại thật, các bảng nhiều dòng/tên dài; kiểm tra các trạng thái rỗng/đang tải/lỗi và quyền người dùng trên staging riêng; kiểm tra backup/restore trước khi áp dụng migration vào môi trường thật.
+
+
 Cập nhật ngày **06/12/2026**, theo giờ Việt Nam. Phạm vi: bản sửa và đợt kiểm thử local trong thư mục `main`.
 
 Nhánh làm việc: **`feat/svnckh-forum-2026`**. Bản chức năng và status ban đầu đã được push với commit **`c78f340`**. Đợt QA sau đó đã chạy **68/68 test đạt** và sửa lỗi tải trùng minh chứng CLB; bộ test, bản sửa lỗi và báo cáo được đưa vào commit QA tiếp theo trên chính nhánh phụ này. Không tác động `main`, không deploy và không thay đổi dữ liệu Supabase thật.
@@ -7,6 +19,48 @@ Nhánh làm việc: **`feat/svnckh-forum-2026`**. Bản chức năng và status 
 Báo cáo cập nhật: [docs/LOCAL_QA_REPORT.md](docs/LOCAL_QA_REPORT.md). Các kết quả DOM/SQL cục bộ không được coi là đã nghiệm thu trình duyệt, Auth/Storage hoặc email thật.
 
 ## Goal
+
+### Trạng thái mới nhất: Admin 5 mục, Tin tức/Sự kiện và carousel
+
+- Menu Admin và dropdown quản trị dùng chung đúng 5 mục: **Hồ sơ CLB, Sự kiện, Tin tức, Người dùng, Công bố thành viên**. Bỏ Diễn đàn khỏi dropdown chính; không còn mục chính “Biểu mẫu sự kiện” hay “Bài viết cũ”.
+- Mỗi sự kiện có điều hướng riêng: Thông tin, Biểu mẫu, Người tham gia, Câu trả lời đăng ký. Diễn đàn 2026 có thêm lối xem hồ sơ nghiên cứu cũ bên trong sự kiện; giữ nguyên các bảng, mã hồ sơ và đường dẫn cũ để tương thích.
+- Tin tức quản lý chung `news_posts` và `network_articles`, gồm cả bài đã viết bằng bộ soạn trước. Có thể sửa bài cũ từ cùng danh sách; không chuyển đổi/xóa bản ghi. Bài viết mang nhãn `kind=event` trước đây được phân loại là tin bài trên giao diện, không sửa giá trị cũ trong database.
+- Công khai tách `/tin-tuc` và `/su-kien`, giữ bố cục bộ lọc/lưới và theme chung. Trang chủ có carousel sự kiện nổi bật và phần Tin tức riêng.
+- Carousel chọn/sắp xếp/bỏ chọn trong **Admin → Sự kiện**, tối đa 5 sự kiện công khai đã công bố. Có nút chuyển và chọn slide, hỗ trợ phím mũi tên, không tự chạy. Ảnh/tiêu đề lấy từ sự kiện và chỉnh tại Thông tin sự kiện.
+- Migration mới **010** tạo cấu hình thứ tự carousel, giữ sự kiện nổi bật cũ khi có thể. Database kiểm tra quyền admin, số lượng, mã trùng, trạng thái công bố/phạm vi; lưu lỗi rollback cấu hình cũ. Ghim độc lập với carousel. Không chạy migration lên database thật.
+- Kiểm chứng: **73/73 test đạt, không bỏ qua**; build Pages/TypeScript và whitespace đạt. Chạy thêm kiểm tra dropdown/luồng tích hợp sau khi đồng bộ menu. Không push/merge/deploy.
+- QA mới: **http://127.0.0.1:5191**, API **54331**, gồm dữ liệu giả để thử 3 slide và bài viết ở cả hai schema. Phiên QA cũ 5190/54330 và dữ liệu trong bộ nhớ được giữ nguyên. Ghi nhận trước đợt rà theme ở trên: chưa xác nhận trực quan bản Admin mới qua Chrome: công cụ gặp cửa sổ bị thu nhỏ, không lấy được trạng thái để tiếp tục; DOM/SSR đã kiểm tra.
+- File bổ sung: `lib/admin-navigation.ts`, `components/EventWorkspaceNav.tsx`, `components/FeaturedEventsCarousel.tsx`, `pages/EventHighlightsEditor.tsx`, `lib/event-highlights.ts`, migration 010. Các file trang/router/service, checklist QA và báo cáo được cập nhật.
+
+Kiểm thử tiếp cho cấu trúc mới (không bổ sung tính năng):
+
+- [ ] Kiểm tra trực quan desktop/mobile: menu 5 mục, dropdown, carousel 0/1/5 slide, nút/phím và thứ tự sau tải lại.
+- [ ] Trên staging riêng, thử hai admin lưu đồng thời, thêm sự kiện thứ 6, sự kiện chưa công bố/riêng tư/bị hủy và ghim trong khi đổi carousel.
+- [ ] Kiểm tra các bài cũ/ảnh/tệp/snapshot và hồ sơ Diễn đàn/CLB còn đọc/sửa đúng quyền trước/sau migration, cùng các URI cũ.
+- [ ] Thử từ từng sự kiện: sửa thông tin/ảnh, sửa form giữ câu hỏi cũ, xem đúng câu trả lời/người tham gia, CSV và ZIP không trộn sự kiện.
+
+### Cập nhật tích hợp TRK95 và bố cục Tin tức – Sự kiện
+
+Cập nhật form theo yêu cầu tiếp theo: các câu hỏi cùng một khối trắng liên tục, bỏ card riêng từng câu; phần nhóm cũng bỏ khung lồng. Mẫu Diễn đàn khôi phục đề tài/lĩnh vực, giới thiệu tùy chọn, 02–03 câu hỏi Hội đồng, nhóm 01–03 sinh viên, tóm tắt IEEE 02–04 trang, xác nhận giảng viên và cam kết. Thành viên có đủ ngành học, năm học, CLB tùy chọn cùng các trường/ảnh đã có. Nút bổ sung mẫu chỉ nối trường còn thiếu, không thay mã/cấu hình/thứ tự câu hỏi cũ. Không thay SQL hoặc dữ liệu production; chỉ bổ sung schema form trong bản QA riêng để xem thử, giữ nguyên các câu hỏi đã có.
+
+- Đã đọc báo cáo `docs/Bao_cao_web_svnckh_2026-12-06.md`, đối chiếu commit `4d1f3930be3711a5c02263917de908a8af8d6f51` và tích hợp chọn lọc trên nhánh hiện tại.
+- Danh sách dùng bộ lọc trái, lưới ảnh ba cột, tìm kiếm/chủ đề/loại nội dung/ngày Việt Nam, sắp xếp và phân trang. Giữ kiểu chữ và màu xanh chung; bỏ banner Diễn đàn riêng trên trang chủ và masthead sự kiện lớn.
+- Diễn đàn nằm trong danh sách sự kiện. Admin có mẫu tạo bản nháp; khi công bố, đường dẫn Diễn đàn mở sự kiện tương ứng. Hồ sơ cũ giữ đường truy cập và dữ liệu.
+- Ghim sự kiện đưa lên đầu danh sách; nổi bật chọn nội dung trang chủ. Hai trạng thái độc lập, chỉ có một nội dung nổi bật giữa tin mới và sự kiện.
+- Tích hợp form tùy chỉnh của TRK95, mặc định là đăng ký tham gia. Gửi form và đăng ký/chờ chỗ cùng transaction; gửi lại không nhân đôi lượt đăng ký. Admin xem câu trả lời, CSV và ZIP.
+- Bảng tin mới dùng `news_posts`, tiếp tục đọc bài/tư liệu cũ; tệp form mới dùng bucket riêng. Nối lại hồ sơ cá nhân và quản lý người dùng, kiểm tra trường/đơn vị đã lưu.
+- Thêm migration 008–009, giữ nguyên 001–007. Không chạy SQL vào Supabase thật, không push/merge/deploy đợt tích hợp này.
+- Kiểm chứng: **71/71 test đạt**, không bỏ qua; TypeScript/build Pages/whitespace đạt. Các test SQL và render liên quan được chạy lại sau sửa cuối. Chrome desktop đã xem trực quan và thử tìm kiếm/áp dụng/xóa bộ lọc.
+- File chính: `ContentPages.tsx`, `NewsManagementPage.tsx`, `EventFormBuilder.tsx`, `EventSubmissionsPage.tsx`, `EventManagementPage.tsx`, `EventsPage.tsx`, `ForumInfoPage.tsx`, `LandingPage.tsx`, `event-content.service.ts`, `content-catalog.ts`, `content.css`, migration 008–009 và `tests/`.
+- Xem thử riêng ở `http://127.0.0.1:5190/#/su-kien` (API 54330), giữ phiên QA cũ 5187/54329. Hướng dẫn: `docs/LOCAL_MANUAL_QA.md`.
+
+Các mục kiểm thử tiếp của đợt tích hợp:
+
+- [ ] Kiểm tra mobile thật, nhiều chiều rộng, ảnh bìa/PDF thật và in/tải tài liệu.
+- [ ] Đối chiếu lịch sử migration/schema/policy/bucket staging với bản TRK95 gốc; nếu bản đó đã chạy, kiểm tra xung đột tên policy `forum_upload` với migration 005 trước khi triển khai.
+- [ ] Thử form, đăng ký/chờ/hủy, công bố/gỡ bài, ghim/nổi bật, tải tài liệu, CSV và hai ZIP trên staging; thử bằng tài khoản khác để kiểm tra dữ liệu riêng.
+- [ ] Kiểm tra dữ liệu và file cũ trước/sau migration trên bản sao phục hồi, đặc biệt tệp TRK95 đã lưu ở `forum-private`.
+- [ ] Kiểm tra email xác minh/khôi phục, PKCE, JWT, Storage/signed URL và SMTP thật trên môi trường thử riêng.
 
 Hoàn thiện các phần chỉnh sửa theo tài liệu SVNCKH: Tin tức – Sự kiện, thông tin và hồ sơ Diễn đàn 2026, hồ sơ CLB theo Quy chế và công bố thành viên; bảo toàn dữ liệu, minh chứng và lịch sử đã có.
 
@@ -169,3 +223,9 @@ git diff --check
 - Bản chức năng đã push ở `c78f340` trên nhánh phụ. Các file QA và sửa lỗi bổ sung được đưa vào commit tiếp theo trên cùng nhánh phụ theo yêu cầu chủ dự án.
 - Khi có chỉ dẫn tiếp tục, chỉ đưa mã nguồn, migration bổ sung, kiểm thử và tài liệu liên quan vào commit; loại trừ secret, dữ liệu backup, output build và file có sẵn không thuộc đợt sửa.
 - Không merge vào `main`, kích hoạt workflow thủ công hoặc áp dụng migration thật chỉ vì đã push nhánh phụ.
+
+## Chuẩn bị đưa lên main ngày 06/12/2026
+
+- Toàn bộ test mới nhất: 73/73 đạt, không bỏ qua; build Pages/TypeScript đạt.
+- Chỉ đưa mã nguồn, migration và tài liệu QA lên Git. Dữ liệu sự kiện/tin tức/tài khoản giả nằm trong database QA ở bộ nhớ, không được xuất hay đưa vào website thật. Không đưa .env, bootstrap-admin.sql hoặc bản backup lên Git.
+- Không chạy migration lên Supabase thật và không thay đổi/xóa sự kiện, tin tức thật. Workflow main tự build/test rồi deploy Pages. Các chức năng phụ thuộc migration 008–010 cần được vận hành database riêng.

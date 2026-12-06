@@ -7,7 +7,7 @@ export const LOCAL_API='http://127.0.0.1:54329';
 export const TEST_PASSWORD='Local-QA-123456';
 const ident=value=>{if(!/^[a-z_][a-z0-9_]*$/i.test(value))throw new Error('Invalid test SQL identifier');return '"'+value+'"';};
 const reply=(body,status=200,headers={})=>new Response(status===204?null:JSON.stringify(body),{status,headers:{'content-type':'application/json',...headers}});
-export async function createLocalSupabase(){
+export async function createLocalSupabase({apiOrigin=LOCAL_API}={}){
  const db=new PGlite();const users=new Map(),tokens=new Map(),files=new Map(),signed=new Map(),requests=[],authMail=[],faults=[];
  let queue=Promise.resolve();
  function serial(work){const next=queue.then(work);queue=next.catch(()=>{});return next;}
@@ -21,7 +21,7 @@ export async function createLocalSupabase(){
  alter table storage.objects enable row level security;
  grant usage on schema public,auth,storage to anon,authenticated;grant usage on schema public to service_role;
  grant select,insert on storage.objects to authenticated;`);
- for(const name of ['202611160001_initial.sql','202611160002_events.sql','202611160003_simple_applications.sql','202611160004_admin_password_only.sql','202612060005_forum_content.sql','202612060006_club_extensions.sql','202612060007_forum_mail_queue.sql'])await db.exec(await readFile(new URL('../../backend/supabase/migrations/'+name,import.meta.url),'utf8'));
+ for(const name of ['202611160001_initial.sql','202611160002_events.sql','202611160003_simple_applications.sql','202611160004_admin_password_only.sql','202612060005_forum_content.sql','202612060006_club_extensions.sql','202612060007_forum_mail_queue.sql','202612060008_event_forms_content.sql','202612060009_event_registration_promotion.sql','202612060010_event_highlights.sql'])await db.exec(await readFile(new URL('../../backend/supabase/migrations/'+name,import.meta.url),'utf8'));
  async function addUser(email,name,verified=true){const id=randomUUID();const u={id,email,password:TEST_PASSWORD,verified,name};users.set(email,u);await db.query('insert into auth.users values($1,$2,$3,$4)',[id,email,verified?new Date():null,{full_name:name}]);return u;}
  await addUser('owner@local.invalid','QA Owner');await addUser('other@local.invalid','QA Other');
  const admin=await addUser('admin@local.invalid','QA Admin');await db.query("insert into public.access_roles values($1,'admin')",[admin.id]);
@@ -30,7 +30,7 @@ export async function createLocalSupabase(){
  function session(u){const now=Math.floor(Date.now()/1000);const encoded=v=>Buffer.from(JSON.stringify(v)).toString('base64url');const token=encoded({alg:'HS256',typ:'JWT'})+'.'+encoded({sub:u.id,aud:'authenticated',role:'authenticated',aal:'aal1',amr:[{method:'password',timestamp:now}],iat:now,exp:now+3600})+'.local-test-signature';tokens.set(token,u);return {access_token:token,refresh_token:'local-refresh-'+u.id,token_type:'bearer',expires_in:3600,expires_at:now+3600,user:authUser(u)};}
  async function asUser(u,work){await db.exec('set role '+(u?'authenticated':'anon'));try{await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify(u?{sub:u.id,role:'authenticated',aal:'aal1'}:{role:'anon'})]);return await work();}finally{await db.exec('reset role');}}
  async function handle(input,options={}){
-  const url=new URL(typeof input==='string'?input:input.url);if(url.origin!==LOCAL_API)throw new Error('Blocked nonlocal request in QA: '+url.origin);
+  const url=new URL(typeof input==='string'?input:input.url);if(url.origin!==apiOrigin)throw new Error('Blocked nonlocal request in QA: '+url.origin);
   const method=options.method||'GET';const headers=new Headers(options.headers);const token=(headers.get('authorization')||'').replace(/^Bearer /i,'');const user=tokens.get(token);
   const body=typeof options.body==='string'?JSON.parse(options.body):options.body;
   requests.push({path:url.pathname,method,user:user?.email||'anon'});
@@ -88,17 +88,18 @@ export async function createLocalSupabase(){
      const objectId=randomUUID();await asUser(user,()=>db.query('insert into storage.objects(id,bucket_id,name,metadata) values($1,$2,$3,$4)',[objectId,bucket,remote,{size,mimetype:type}]));files.set(key,file);return reply({Id:objectId,Key:key});
     }
     if(route.startsWith('object/')&&method==='GET'){
-     const signing=route.startsWith('object/sign/');const key=route.replace(/^object\/(?:authenticated\/|sign\/)?/,'');const [bucket,...parts]=key.split('/');const remote=parts.join('/');
-     const available=signing?(signed.get(url.searchParams.get('token'))?.key===key&&signed.get(url.searchParams.get('token')).expires>Date.now()):Boolean((await asUser(user,()=>db.query('select id from storage.objects where bucket_id=$1 and name=$2',[bucket,remote]))).rows.length);
+     const signing=route.startsWith('object/sign/');const isPublic=route.startsWith('object/public/');const key=route.replace(/^object\/(?:authenticated\/|sign\/|public\/)?/,'');const [bucket,...parts]=key.split('/');const remote=parts.join('/');
+     const bucketPublic=isPublic&&Boolean((await db.query('select public from storage.buckets where id=$1',[bucket])).rows[0]?.public);
+     const available=bucketPublic||signing?(bucketPublic||(signed.get(url.searchParams.get('token'))?.key===key&&signed.get(url.searchParams.get('token')).expires>Date.now())):Boolean((await asUser(user,()=>db.query('select id from storage.objects where bucket_id=$1 and name=$2',[bucket,remote]))).rows.length);
      if(!available||!files.has(key))return reply({message:'Object not accessible'},403);
-     const file=files.get(key);const bytes=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsArrayBuffer(file);});return new Response(bytes,{headers:{'content-type':file.type}});
+     const file=files.get(key);const bytes=typeof file.arrayBuffer==='function'?await file.arrayBuffer():await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsArrayBuffer(file);});return new Response(bytes,{headers:{'content-type':file.type}});
     }
     throw new Error('Unsupported local Storage request '+route);
    }
    throw new Error('Unsupported local request '+url.pathname);
   }catch(e){return reply({code:e.code||'LOCAL_QA_ERROR',message:e.message,details:e.message},e.code==='42501'?403:400);}
  }
- return {fetch:(input,options)=>serial(()=>handle(input,options)),sql:(sql,args=[])=>serial(()=>db.query(sql,args)),users,requests,authMail,files,
+ return {fetch:(input,options)=>serial(()=>handle(input,options)),sql:(sql,args=[])=>serial(()=>db.query(sql,args)),exec:sql=>serial(()=>db.exec(sql)),users,requests,authMail,files,
   failNext(prefix,method='POST',skip=0){faults.push({prefix,method,skip});},
   async confirm(email){const u=users.get(email);u.verified=true;await serial(()=>db.query('update auth.users set email_confirmed_at=now() where id=$1',[u.id]));},
   async close(){await queue;await db.close();}};

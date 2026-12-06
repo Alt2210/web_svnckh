@@ -1,5 +1,19 @@
 # Triển khai bổ sung SVNCKH — bảo toàn dữ liệu hiện có
 
+## Cấu hình carousel (migration 010)
+
+Migration 010 thêm `event_highlights` với tối đa 5 vị trí, policy đọc công khai tách policy admin và RPC ghi cấu hình có kiểm tra quyền/khóa transaction. Khi chưa có cấu hình, có thể mang sự kiện nổi bật cũ sang bảng cấu hình mới; không chuyển đổi hoặc xóa bài viết/hồ sơ/snapshot/tệp. Các RPC cũ được giữ tương thích; ghim có RPC độc lập để không ghi đè carousel bằng trạng thái giao diện cũ. Tin bài ở cả hai schema được đọc chung và chỉ phân loại trên giao diện.
+
+Chưa áp dụng migration 010 vào Supabase thật. Cần thử trên staging sau kiểm chứng backup và các bước đối chiếu schema bên dưới. QA mới chạy ở 5191/54331, không reset phiên QA cũ đang có dữ liệu RAM.
+
+## Bổ sung khi tích hợp TRK95
+
+- Migration `202612060008_event_forms_content.sql` tích hợp schema của TRK95 theo cách bổ sung; migration 009 tách ghim/nổi bật và gộp form với đăng ký chỗ. Không sửa các migration 001–007, không áp dụng SQL thật trong đợt này.
+- Dữ liệu `network_articles`, hồ sơ Diễn đàn/CLB và file cũ được giữ. Bảng tin TRK95 `news_posts` được đọc song song; bảng đã tồn tại không bị tạo lại. Bucket mới `event-submission-files` tách tệp form khỏi tệp Diễn đàn; tải tệp TRK95 cũ thử lại bucket `forum-private` dưới RLS có sẵn.
+- Trên staging, cần đối chiếu lịch sử migration trước khi chọn thứ tự. Nếu migration TRK95 gốc `202612060001_news_forum_submissions.sql` đã chạy, kiểm tra policy `forum_upload` của nó có trùng tên với migration 005 hay không. Không chạy nguyên bộ migration cũ lên project đang có dữ liệu chỉ vì Git đã revert.
+- Trường hợp nền đã có 001–007 của nhánh này: kiểm chứng backup/restore rồi thử thêm 008–009 trên staging trước khi đưa frontend lên production. Chưa xác minh nền schema production, chưa triển khai.
+- Test local đã so sánh toàn bộ bản ghi public và metadata Storage trước/sau áp dụng lại 008–009. Điều này không thay thế sao lưu bytes tệp và kiểm chứng phục hồi của project thật.
+
 Ngày chuẩn bị: 06/12/2026. Bản sửa hiện ở máy cục bộ, chưa commit/push, chưa triển khai và chưa áp dụng SQL trên Supabase thật.
 
 ## Những gì đã được chuẩn bị

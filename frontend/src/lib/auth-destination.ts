@@ -1,6 +1,11 @@
 import { FORUM_FORM } from './forum.ts';
 let transientNext:string|null=null;
-export function destinationFor(next: string | null) { return next === 'forum' ? FORUM_FORM : next === 'clb' ? '/clb' : null; }
+export function destinationFor(next: string | null) {
+ if(next==='forum')return FORUM_FORM;
+ if(next==='clb')return '/clb';
+ const event=next?.match(/^(event|event-form):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+ return event?(event[1].toLowerCase()==='event-form'?'/su-kien/dang-ky/':'/hoat-dong/')+event[2]:null;
+}
 export function rememberDestination(next: string | null) {
  if(!destinationFor(next))return;
  transientNext=next;

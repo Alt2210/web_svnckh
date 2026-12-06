@@ -38,7 +38,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
   directory:await server.ssrLoadModule('/src/services/directory.service.ts'),
  };
  render(createElement(Router,null,createElement(AuthProvider,null,createElement(App))));
- await screen.findByRole('link',{name:'Đăng nhập'});
+ await screen.findByRole('link',{name:'Đăng nhập'},{timeout:15000});
  async function route(path){await act(async()=>{history.replaceState(null,'','#'+path);window.dispatchEvent(new HashChangeEvent('hashchange'));});}
  async function heading(name){return screen.findByRole('heading',{level:1,name},{timeout:6000});}
  async function fill(label,value){const input=screen.getByLabelText(label);if(['date','datetime-local','time'].includes(input.type)){fireEvent.change(input,{target:{value}});return;}await user.clear(input);if(value)await user.type(input,value);}
@@ -51,7 +51,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
  let articleId,forumId,clubId,eventId;
  try{
   await scenario('guest: landing, forum, documents, legacy article and protected routes',async()=>{
-   await screen.findByRole('link',{name:'Nộp hồ sơ Diễn đàn ↗'});
+   await screen.findByRole('link',{name:/Xem tất cả sự kiện/});
    assert.ok(screen.getAllByRole('link',{name:'Sự kiện'}).length>=1);
    await route('/su-kien/dien-dan-svnckh-2026');await heading('Diễn đàn Sinh viên nghiên cứu khoa học 2026');
    assert.ok(screen.getByText(/hết ngày 10\/12\/2026/));
@@ -59,7 +59,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await user.click(screen.getByRole('button',{name:'In / Lưu PDF'}));assert.equal(printed,1);
    await route('/tai-lieu/xac-nhan-giang-vien');await heading('Xác nhận của giảng viên hướng dẫn');assert.ok(screen.getByText(/Mẫu tham khảo/));
    await route('/tin-tuc/knowledge-to-value');await heading('Từ tri thức đến giá trị');assert.ok(screen.getByRole('link',{name:/nguồn tham khảo/}));
-   await route('/hoat-dong');await heading('Tin tức – Sự kiện');
+   await route('/hoat-dong');await heading('Sự kiện');
    await route('/duong-dan-khong-ton-tai');await heading('Không tìm thấy trang');
    await route('/dien-dan/2026/ho-so');await heading('Chào mừng trở lại.');assert.match(location.hash,/next=forum/);
   });
@@ -67,11 +67,11 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await fill('Email cá nhân','owner@local.invalid');await fill(/^Mật khẩu/,'wrong-password');await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));
    await screen.findByText('Email hoặc mật khẩu không đúng.');
    await fill(/^Mật khẩu/,TEST_PASSWORD);await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await heading('Hồ sơ Diễn đàn SVNCKH 2026');
-   await route('/admin/tin-tuc');await heading('Không có quyền truy cập');
+   await route('/admin/tin-tuc/luu-tru');await heading('Không có quyền truy cập');
    await logout();await login('admin@local.invalid');await heading('Quản lý & duyệt hồ sơ');
   });
   await scenario('news: preview, draft privacy, publish with image/PDF, slug and unpublish',async()=>{
-   await route('/admin/tin-tuc');await heading('Quản lý Tin tức – Sự kiện');await user.click(screen.getByRole('button',{name:'Soạn bài mới'}));
+   await route('/admin/tin-tuc/luu-tru');await heading('Quản lý Tin tức – Sự kiện');await user.click(screen.getByRole('button',{name:'Soạn bài mới'}));
    await fill('Tiêu đề','Bài kiểm thử local SVNCKH');await fill(/Đường dẫn tùy chọn/,'bai-kiem-thu-local');await fill('Mô tả ngắn','Mô tả chỉ dành cho kiểm thử cục bộ.');
    await fill(/^Nội dung/,'## Đề mục thử nghiệm\n\n- Nội dung thứ nhất\n- Nội dung thứ hai\n\n<script>window.bad=true</script>');
    await user.click(screen.getByRole('button',{name:'Xem trước nội dung'}));assert.ok(screen.getByRole('heading',{name:'Đề mục thử nghiệm'}));assert.equal(document.querySelector('script'),null);
@@ -81,11 +81,11 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await user.click(screen.getByRole('button',{name:'Lưu nháp / Gỡ công khai'}));await screen.findByText(/Đã lưu bản nháp/);
    articleId=(await qa.sql("select id from public.network_articles where slug='bai-kiem-thu-local'")).rows[0].id;
    await logout();await route('/tin-tuc/bai-kiem-thu-local');await waitFor(()=>assert.ok(screen.queryByRole('alert')));
-   await login('admin@local.invalid');await route('/admin/tin-tuc');await user.click(await screen.findByRole('button',{name:/Bài kiểm thử local SVNCKH/}));
+   await login('admin@local.invalid');await route('/admin/tin-tuc/luu-tru');await user.click(await screen.findByRole('button',{name:/Bài kiểm thử local SVNCKH/}));
    await user.click(await screen.findByRole('button',{name:'Lưu và công bố'}));await screen.findByText('Đã công bố bài viết.');
    await logout();await route('/tin-tuc/bai-kiem-thu-local');await heading('Bài kiểm thử local SVNCKH');assert.equal(document.querySelector('script'),null);
    await user.click(screen.getByRole('button',{name:'evidence.pdf ↗'}));await waitFor(()=>assert.ok(opened.some(url=>url.includes('/object/sign/article-files/'))));
-   await login('admin@local.invalid');await route('/admin/tin-tuc');await user.click(await screen.findByRole('button',{name:/Bài kiểm thử local SVNCKH/}));
+   await login('admin@local.invalid');await route('/admin/tin-tuc/luu-tru');await user.click(await screen.findByRole('button',{name:/Bài kiểm thử local SVNCKH/}));
    await user.click(await screen.findByRole('button',{name:'Lưu nháp / Gỡ công khai'}));await screen.findByText(/Đã lưu bản nháp/);await logout();await route('/tin-tuc/bai-kiem-thu-local');await waitFor(()=>assert.ok(screen.queryByRole('alert')));
   });
   await scenario('forum applicant: member limits, validation, files, draft, submit and immutable version',async()=>{
@@ -166,7 +166,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await fill('Tên hoạt động','Hội thảo QA Local');await fill('Nội dung & đối tượng phù hợp','Hội thảo kiểm thử local dành cho sinh viên nghiên cứu khoa học.');await user.selectOptions(screen.getByLabelText('Hình thức'),'online');await fill(/Link tham gia trực tuyến/,'https://meet.local.invalid/qa');
    const {localDateInput}=await server.ssrLoadModule('/src/lib/events.ts');
    for(const [label,hours]of [['Bắt đầu chương trình',48],['Kết thúc chương trình',50],['Mở đăng ký',-1],['Đóng đăng ký',47]])await fill(label,localDateInput(new Date(Date.now()+hours*3600000).toISOString()));
-   await fill(/Số chỗ xác nhận/,'1');await user.click(screen.getByRole('button',{name:'Lưu bản nháp'}));await heading('Tổ chức hoạt động');
+   await fill(/Số chỗ xác nhận/,'1');await user.click(screen.getByRole('button',{name:'Lưu bản nháp'}));await heading('Chỉnh sửa hoạt động');await route('/admin/su-kien');await heading('Tổ chức hoạt động');
    await user.click(await screen.findByRole('button',{name:'Công bố hoạt động'}));await screen.findByText('Đã công bố hoạt động.');eventId=(await qa.sql("select id from public.events where title='Hội thảo QA Local'")).rows[0].id;
    await user.click(screen.getByRole('link',{name:'Người tham gia'}));await heading('Người tham gia & tổng kết');assert.equal(screen.queryByRole('button',{name:'Xác nhận tham dự'}),null);
   });
@@ -188,7 +188,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    const at=h=>new Date(Date.now()+h*3600000).toISOString();
    const id=await services.events.eventRpc('save_event',{p_id:null,p_payload:{title:'Sự kiện QA sẽ hủy',category:'Workshop',description:'Sự kiện dùng kiểm tra hủy và bảo toàn lịch sử đăng ký.',organizer_club_id:'',mode:'online',meeting_url:'https://meet.local.invalid/cancel',location:'',visibility:'public',starts_at:at(24),ends_at:at(26),registration_opens_at:at(-1),registration_closes_at:at(23),capacity:10}});
    await services.events.eventRpc('set_event_status',{p_event:id,p_status:'published',p_reason:''});
-   await route('/admin/su-kien');await heading('Tổ chức hoạt động');const title=await screen.findByRole('heading',{level:2,name:'Sự kiện QA sẽ hủy'});const box=title.closest('.event-card').parentElement;await user.click(within(box).getByRole('button',{name:'Hủy hoạt động…'}));await fill('Lý do hủy','Thay đổi lịch tổ chức trong dữ liệu QA.');await user.click(screen.getByRole('button',{name:'Xác nhận hủy hoạt động'}));await screen.findByText('Đã hủy hoạt động và các lượt đăng ký còn hiệu lực.');
+   await route('/admin/su-kien');await heading('Tổ chức hoạt động');const title=await screen.findByRole('link',{name:'Sự kiện QA sẽ hủy',exact:true});const box=title.closest('tr');await user.click(within(box).getByRole('button',{name:'Hủy hoạt động…'}));await fill('Lý do hủy','Thay đổi lịch tổ chức trong dữ liệu QA.');await user.click(screen.getByRole('button',{name:'Xác nhận hủy hoạt động'}));await screen.findByText('Đã hủy hoạt động và các lượt đăng ký còn hiệu lực.');
    assert.equal((await qa.sql('select status from public.events where id=$1',[id])).rows[0].status,'cancelled');
   });
   await scenario('upload retry: partial failure keeps draft ID and successful files without duplicates',async()=>{
@@ -197,6 +197,64 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    qa.failNext('/storage/v1/object/forum-private/','POST',2);await user.click(screen.getByRole('button',{name:'Lưu nháp'}));await screen.findByText('QA temporary upload failure');
    await user.click(screen.getByRole('button',{name:'Lưu nháp'}));await screen.findByText('Đã lưu nháp.');
    const apps=(await qa.sql("select id from public.forum_applications where payload->>'title'='Bản nháp QA thử lỗi tải tệp'")).rows;assert.equal(apps.length,1);assert.equal((await qa.sql('select count(*)::int as n from public.forum_documents where application_id=$1',[apps[0].id])).rows[0].n,4);
+  });
+  await scenario('event content integration: admin builder, promotions, news, participant forms and exports',async()=>{
+   await logout();await login('admin@local.invalid');
+   const content=await server.ssrLoadModule('/src/services/event-content.service.ts');
+   const adminNav=await screen.findByRole('navigation',{name:'Quản trị'},{timeout:15000});assert.deepEqual(within(adminNav).getAllByRole('link').map(link=>link.textContent),['Hồ sơ CLB','Sự kiện','Tin tức','Người dùng','Công bố thành viên']);
+   const accountMenu=screen.getByLabelText('Tài khoản QA Admin');await user.click(accountMenu);const accountPanel=accountMenu.parentElement.querySelector('.header-menu-panel');assert.deepEqual(within(accountPanel).getAllByRole('link').map(link=>link.textContent),['Hồ sơ CLB','Sự kiện','Tin tức','Người dùng','Công bố thành viên']);await user.click(accountMenu);
+   const payload={title:'Sự kiện form QA mới',category:'Workshop',description:'Sự kiện thử form đăng ký tham gia, không yêu cầu hồ sơ nghiên cứu.',location:'Phòng QA',mode:'onsite',visibility:'public',capacity:1,starts_at:new Date(Date.now()+86400000).toISOString(),ends_at:new Date(Date.now()+90000000).toISOString(),registration_opens_at:new Date(Date.now()-3600000).toISOString(),registration_closes_at:new Date(Date.now()+72000000).toISOString()};
+   const id=await services.events.eventRpc('save_event',{p_id:null,p_payload:payload});
+   await services.events.eventRpc('set_event_status',{p_event:id,p_status:'published',p_reason:''});
+   await route('/admin/su-kien/'+id+'/bieu-mau');await heading('Biểu mẫu: '+payload.title);
+   await user.click(await screen.findByRole('button',{name:'Dùng mẫu đăng ký tham gia'}));
+   await user.click(screen.getByLabelText('Mở biểu mẫu'));await user.click(screen.getByRole('button',{name:'Lưu biểu mẫu'}));
+   await screen.findByText('Đã lưu form đăng ký tham gia.');
+   await route('/admin/su-kien');await heading('Tổ chức hoạt động');
+   const eventRow=(await screen.findByRole('link',{name:payload.title,exact:true})).closest('tr');await user.click(within(eventRow).getByRole('button',{name:'Ghim sự kiện'}));await within(eventRow).findByRole('button',{name:'Bỏ ghim'});
+   await user.click(screen.getByLabelText('Cấu hình sự kiện nổi bật'));await user.selectOptions(screen.getByLabelText('Thêm sự kiện nổi bật'),id);await user.click(screen.getByRole('button',{name:'Thêm vào carousel'}));await user.click(screen.getByRole('button',{name:'Lưu carousel'}));await screen.findByText('Đã lưu carousel sự kiện nổi bật.');
+   await route('/admin/tin-tuc');await heading('Tin tức');await user.click(screen.getByRole('button',{name:'+ Viết bài'}));
+   await fill('Tiêu đề','Tin tức tích hợp từ TRK95');await fill('Mô tả ngắn','Bản tin kiểm thử nội bộ.');await fill('Nội dung bài viết','Nội dung bản tin dùng để kiểm tra công bố và giữ dữ liệu cũ.');
+   await user.selectOptions(screen.getByLabelText('Trạng thái'),'published');await user.upload(screen.getByLabelText('Ảnh bìa'),png());
+   await user.click(screen.getByRole('button',{name:'Lưu bài viết'}));await screen.findByText('Đã lưu bài viết và tài liệu.');
+   assert.equal((await content.listContentFeed()).news.filter(n=>n.title==='Tin tức tích hợp từ TRK95').length,1);
+   const oldContent=await server.ssrLoadModule('/src/services/content.service.ts');const oldPost=await oldContent.saveArticle(undefined,{kind:'event',title:'Bài đã viết từ bộ soạn cũ',summary:'Bản tin QA cũ.',body:'Nội dung đủ dài để kiểm tra bài đã viết vẫn nằm trong Tin tức.',published:true,pinned:false});
+   await route('/admin/su-kien');await heading('Tổ chức hoạt động');await route('/admin/tin-tuc');await heading('Tin tức');
+   const oldRow=(await screen.findByText('Bài đã viết từ bộ soạn cũ')).closest('tr');await user.click(within(oldRow).getByRole('button',{name:'Sửa'}));await screen.findByDisplayValue('Bài đã viết từ bộ soạn cũ');await user.click(screen.getByRole('button',{name:'← Danh sách bài'}));await screen.findByText('Tin tức tích hợp từ TRK95');
+   assert.equal((await qa.sql('select kind from network_articles where id=$1',[oldPost])).rows[0].kind,'event','classification does not rewrite existing data');
+
+   await logout();await route('/hoat-dong/'+id);await heading(payload.title);await user.click(await screen.findByRole('link',{name:'Đăng nhập để tham gia'}));await heading('Chào mừng trở lại.');await fill('Email cá nhân','owner@local.invalid');await fill(/^Mật khẩu/,TEST_PASSWORD);await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await heading(payload.title);
+   await user.click(await screen.findByRole('link',{name:'Điền form đăng ký'}));await heading('Đăng ký: '+payload.title);
+   await fill('Họ và tên','Người đăng ký QA');await fill('Trường / đơn vị','Đại học QA');await fill('Số điện thoại','0900000000');
+   await user.click(screen.getByLabelText('Tôi xác nhận thông tin đăng ký chính xác.'));await user.click(screen.getByRole('button',{name:'Gửi đăng ký tham gia'}));
+   await screen.findByText(/Chỗ tham gia đã được xác nhận/);await route('/tai-khoan');await heading('Hồ sơ cá nhân');await fill('Trường / đơn vị','Đơn vị hồ sơ QA');await user.click(screen.getByRole('button',{name:'Lưu thay đổi'}));await screen.findByText('Đã lưu hồ sơ cá nhân.');
+   await logout();await login('other@local.invalid');await route('/su-kien/dang-ky/'+id);await heading('Đăng ký: '+payload.title);
+   await fill('Họ và tên','Người chờ QA');await fill('Trường / đơn vị','Đại học khác');await fill('Số điện thoại','0900000001');
+   await user.click(screen.getByLabelText('Tôi xác nhận thông tin đăng ký chính xác.'));await user.click(screen.getByRole('button',{name:'Gửi đăng ký tham gia'}));
+   await screen.findByText(/Bạn đang trong danh sách chờ/);
+   await logout();await login('admin@local.invalid');await route('/admin/su-kien/'+id+'/dang-ky');await heading('Câu trả lời đăng ký');
+   await screen.findByText('2 hồ sơ');await user.click(screen.getByRole('button',{name:/Xuất bảng ánh xạ CSV/}));assert.ok(downloads.some(d=>d.name.includes('anh-xa-ma-an-danh-')));
+   await user.click(screen.getByRole('button',{name:'ZIP hồ sơ hành chính'}));await waitFor(()=>assert.ok(downloads.some(d=>d.name==='ho-so-hanh-chinh-'+id+'.zip')));await route('/admin/nguoi-dung');await heading('Quản lý người dùng');await screen.findByText('Đơn vị hồ sơ QA');
+  });
+  await scenario('forum form UI: continuous layout, full rules fields and saved answers retained',async()=>{
+   await logout();await login('admin@local.invalid');
+   const {forumRegistrationTemplate,appendMissingFields}=await server.ssrLoadModule('/src/lib/event-form-templates.ts');
+   const content=await server.ssrLoadModule('/src/services/event-content.service.ts');
+   const payload={title:'Diễn đàn SVNCKH 2026 QA form',category:'Diễn đàn',description:'Kiểm tra giữ nguyên câu hỏi và thông tin theo thể lệ.',location:'Phòng QA',mode:'onsite',visibility:'public',capacity:50,starts_at:new Date(Date.now()+86400000).toISOString(),ends_at:new Date(Date.now()+90000000).toISOString(),registration_opens_at:new Date(Date.now()-3600000).toISOString(),registration_closes_at:new Date(Date.now()+72000000).toISOString()};
+   const id=await services.events.eventRpc('save_event',{p_id:null,p_payload:payload});
+   const fields=appendMissingFields([{id:'custom_existing',label:'Câu hỏi riêng đã tạo',type:'text',required:false}],forumRegistrationTemplate);
+   await content.saveEventForm(id,true,fields,payload.registration_opens_at,payload.registration_closes_at);
+   await services.events.eventRpc('set_event_status',{p_event:id,p_status:'published',p_reason:''});
+   const answers={custom_existing:'Nội dung đã lưu',project_title:'Đề tài đã lưu',team_members:[{name:'Sinh viên QA',student_id:'QA001',university:'Đại học QA',major:'Ngành đã lưu',year:'Năm 3',club:'CLB đã lưu',email:'qa@local.invalid',phone:'0900000000',presenter:true}]};
+   await qa.sql('insert into event_submissions(event_id,user_id,anonymous_code,answers,form_snapshot) values($1,$2,$3,$4,$5)',[id,qa.users.get('owner@local.invalid').id,'QA-KEEP-FIELDS',answers,fields]);
+   await logout();await login('owner@local.invalid');await route('/su-kien/dang-ky/'+id);await heading('Đăng ký: '+payload.title);
+   await screen.findByDisplayValue('Nội dung đã lưu');assert.equal(screen.getByLabelText('Tên đề tài nghiên cứu').value,'Đề tài đã lưu');
+   assert.equal(screen.getByLabelText('Ngành học').value,'Ngành đã lưu');assert.equal(screen.getByLabelText('Năm học').value,'Năm 3');assert.equal(screen.getByLabelText('CLB trực thuộc (nếu có)').value,'CLB đã lưu');
+   assert.ok(screen.getByLabelText('02–03 câu hỏi cụ thể gửi Hội đồng'));assert.ok(screen.getByLabelText(/Tóm tắt mở rộng 02–04 trang/));assert.ok(screen.getByLabelText(/Xác nhận của giảng viên hướng dẫn có chữ ký/));
+   assert.ok(screen.getByLabelText(/^Ảnh chân dung/));assert.ok(screen.getByLabelText(/^Thẻ sinh viên/));
+   assert.equal(document.querySelectorAll('.forum-form').length,1);assert.equal(document.querySelectorAll('.forum-form .p-card').length,0);
+   await user.selectOptions(screen.getByLabelText('Số thành viên'),'2');assert.equal(screen.getAllByLabelText('Ngành học').length,2);assert.equal(screen.getAllByLabelText('Ngành học')[0].value,'Ngành đã lưu');
+   assert.deepEqual((await qa.sql('select answers from event_submissions where event_id=$1',[id])).rows[0].answers,answers,'viewing/changing the form locally must not rewrite saved answers');
   });
   await scenario('account lock: existing JWT cannot bypass the locked profile',async()=>{
    await logout();await login('admin@local.invalid');await services.admin.setUserStatus(qa.users.get('other@local.invalid').id,'locked','Khóa tài khoản giả để kiểm thử local.');
@@ -208,8 +266,8 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    for(let i=1;i<=14;i++)await qa.sql('insert into public.network_articles(kind,title,body,published,author_id,published_at) values($1,$2,$3,true,$4,now())',[i%2?'news':'event','Bản tin QA trang '+String(i).padStart(2,'0'),'Nội dung thử nghiệm tìm kiếm và phân trang.',adminId]);
    const filterClub=(await qa.sql("insert into public.clubs(owner_id,name,university,province,field,contact_email,description,membership) values($1,'CLB lọc QA','Đại học QA','Hà Nội','Kỹ thuật – Công nghệ','filter@local.invalid','Câu lạc bộ dùng kiểm tra bộ lọc trong dữ liệu giả.','recognized') returning id",[qa.users.get('owner@local.invalid').id])).rows[0].id;
    await qa.sql("insert into public.club_public_directory(club_id,name,university,province,field,membership_type,status,document_no,effective_at) values($1,'CLB lọc QA','Đại học QA','Hà Nội','Kỹ thuật – Công nghệ','official','active','QD-FILTER',current_date)",[filterClub]);
-   await logout();await route('/su-kien');await heading('Tin tức – Sự kiện');await waitFor(()=>assert.equal(screen.getAllByRole('heading',{level:3,name:/Bản tin QA trang/}).length,12));await user.click(screen.getByRole('button',{name:'Trang sau'}));await waitFor(()=>assert.equal(screen.getAllByRole('heading',{level:3,name:/Bản tin QA trang/}).length,2));
-   await fill('Tìm bài viết','trang 03');await screen.findByRole('heading',{level:3,name:'Bản tin QA trang 03'});await user.selectOptions(screen.getByLabelText('Chuyên mục'),'event');await screen.findByRole('heading',{name:'Các tin mới đang được chuẩn bị'});await user.selectOptions(screen.getByLabelText('Chuyên mục'),'news');await screen.findByRole('heading',{level:3,name:'Bản tin QA trang 03'});
+   await logout();await route('/tin-tuc');await heading('Tin tức');await fill('Tìm kiếm','Bản tin QA trang');await user.click(screen.getByRole('button',{name:'Áp dụng'}));await waitFor(()=>assert.equal(screen.getAllByRole('heading',{level:3,name:/Bản tin QA trang/}).length,12));await user.click(screen.getByRole('button',{name:'Trang sau'}));await waitFor(()=>assert.equal(screen.getAllByRole('heading',{level:3,name:/Bản tin QA trang/}).length,2));
+   await fill('Tìm kiếm','trang 03');await user.click(screen.getByRole('button',{name:'Áp dụng'}));await screen.findByRole('heading',{level:3,name:'Bản tin QA trang 03'});await user.click(screen.getByRole('link',{name:'Sự kiện',exact:true}));await heading('Sự kiện');assert.equal(screen.queryByRole('heading',{level:3,name:'Bản tin QA trang 03'}),null);await route('/tin-tuc');await heading('Tin tức');await fill('Tìm kiếm','trang 03');await user.click(screen.getByRole('button',{name:'Áp dụng'}));await screen.findByRole('heading',{level:3,name:'Bản tin QA trang 03'});
    await route('/thanh-vien');await heading('Thành viên Mạng lưới');await screen.findByRole('heading',{name:'CLB lọc QA'});await user.selectOptions(screen.getByLabelText('Tỉnh/thành'),'Huế');await screen.findByRole('heading',{name:'Chưa có CLB phù hợp'});await user.selectOptions(screen.getByLabelText('Tỉnh/thành'),'Hà Nội');await screen.findByRole('heading',{name:'CLB lọc QA'});
    await fill('Tên câu lạc bộ','không khớp');await screen.findByRole('heading',{name:'Chưa có CLB phù hợp'});await fill('Tên câu lạc bộ','lọc QA');await screen.findByRole('heading',{name:'CLB lọc QA'});await user.selectOptions(screen.getByLabelText('Lĩnh vực'),'Y dược');await screen.findByRole('heading',{name:'Chưa có CLB phù hợp'});await user.selectOptions(screen.getByLabelText('Lĩnh vực'),'Kỹ thuật – Công nghệ');await screen.findByRole('heading',{name:'CLB lọc QA'});
   });

@@ -19,3 +19,4 @@ createRoot(document.getElementById('root')!).render(
 
 import './styles/events.css';
 import './styles/expansion.css';
+import './styles/content.css';

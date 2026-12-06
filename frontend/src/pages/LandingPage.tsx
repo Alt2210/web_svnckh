@@ -1,17 +1,15 @@
-import { legacyActivities as activities } from '../lib/legacy-activities';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useScrollMotion } from '../features/landing/useScrollMotion';
-import { ActivityCarousel } from '../features/landing/ActivityCarousel';
+import { LandingContentSection } from './ContentPages';
 import { SymbolIcon } from '../features/landing/SymbolIcon';
 import { HeaderAccount } from '../components/HeaderAccount';
-import { ForumCallout } from './ForumInfoPage';
-import { LatestArticles } from './NewsPage';
 import { MemberPreview } from './DirectoryPage';
 import { navigate } from '../lib/navigation';
 
 const navItems = [
   ['Mạng lưới', '#mang-luoi'],
-  ['Sự kiện', '#su-kien'],
+  ['Tin tức', '#/tin-tuc'],
+  ['Sự kiện', '#/su-kien'],
   ['Tham gia', '#tham-gia'],
   ['Thành viên', '#/thanh-vien'],
 ] as const;
@@ -127,7 +125,6 @@ export default function LandingPage() {
       </header>
 
       <main id="top">
-        <div className="landing-forum-banner"><ForumCallout /></div>
         <div className="hero-track" data-scene data-pinned>
         <section className="hero">
           <div className="hero-grain" />
@@ -184,16 +181,7 @@ export default function LandingPage() {
         </section>
         </div>
 
-        <div className="activities-track">
-        <section className="activities section-pad" id="su-kien">
-          <div className="section-kicker"><span>02</span><i /> TIN TỨC – SỰ KIỆN</div>
-          <div className="activities-heading"><h2>Một mạng lưới.<br /><em>Nhiều khả năng.</em></h2><p>Kết nối là điểm bắt đầu. Từ đó, các CLB cùng chia sẻ thông tin, khám phá cơ hội và tham gia những hoạt động chung.</p></div>
-          <span id="hoat-dong" aria-hidden="true" />
-          <LatestArticles />
-          <p><a className="underlined-link" href="#/su-kien">Xem tất cả Tin tức – Sự kiện ↗</a></p>
-          <ActivityCarousel items={activities} />
-        </section>
-        </div>
+        <LandingContentSection />
 
         <section className="connection-story section-pad" data-scene>
           <div className="section-kicker" data-reveal><span><SymbolIcon glyph="↗" /></span><i /> TỪ KẾT NỐI ĐẾN ĐỒNG HÀNH</div>
