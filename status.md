@@ -1,5 +1,18 @@
 # Trạng thái chỉnh sửa website SVNCKH
 
+## Production đã cập nhật ngày 06/12/2026
+
+- Đã áp dụng migration 005–010 vào Supabase thật qua Management API trong một transaction, sau khi thử trên bản phục hồi public cục bộ. Kiểm tra trong transaction xác nhận dữ liệu gốc public/Auth/Storage không thay đổi; lỗi sẽ rollback.
+- Backup riêng tại thư mục workspace .local-backups, ngoài Git: bảng public, Auth users/identities, Storage metadata/bytes, cấu trúc hàm/policy/constraint/index/grant. Có đối chiếu sau triển khai. Đây là bản xuất dữ liệu/metadata, không phải pg_dump toàn cluster; chưa thử phục hồi toàn bộ dịch vụ Auth/Storage vào project khác.
+- Theo xác nhận của chủ dự án: chuyển đúng 6 sự kiện có nhãn [DEMO] về draft, giữ bản ghi, chi tiết và bản sao lưu. Không xóa dữ liệu. Những sự kiện này không còn được khách đọc qua public API.
+- Đã tạo sự kiện thật Diễn đàn SVNCKH 2026, ID 8fb3dd9a-923e-4ec9-852e-a4255843614c, published/public; 50 chỗ theo xác nhận, Admin chỉnh tại Thông tin sự kiện. Nhận hồ sơ đến trước 00:00 ngày 11/12/2026 giờ Việt Nam (hết ngày 10/12).
+- Biểu mẫu được mở với 12 trường/cụm trường của forumRegistrationTemplate, gồm nhóm 01–03 người, lĩnh vực, câu hỏi Hội đồng, PDF và cam kết. Chưa có hồ sơ thật nào được nộp trong quá trình triển khai.
+- Carousel đã chọn Diễn đàn tại vị trí 1. Chỉnh ở Admin → Sự kiện → mở Carousel sự kiện nổi bật; tối đa 5 sự kiện. Một slide không hiện nút chuyển. Admin có thể sửa ảnh/tiêu đề qua thông tin sự kiện.
+- Kiểm chứng production: public key đọc đúng 1 sự kiện thật và 1 carousel item; đọc được hai bảng tin rỗng, không lỗi schema. SQL đọc dưới quyền admin hiện có đạt; RPC lưu carousel thử trong transaction rollback đạt. Đã quan sát trực tiếp Chrome trên trang chủ và trang Sự kiện có carousel, trang chi tiết hiện 0/50 chỗ. Frontend main 2d96693 deploy Pages thành công.
+- Đối chiếu sau cùng: các bản ghi gốc của 18 bảng Auth/public/Storage giữ nguyên, trừ status/updated_at của 6 DEMO đã được duyệt. Các thay đổi bổ sung gồm sự kiện Diễn đàn, event_access, cấu hình carousel và audit log tương ứng. Không nhập nội dung/tài khoản QA vào production.
+- Cần test tiếp: Admin đăng nhập thật chỉnh số chỗ/carousel; người dùng thật tự kiểm tra đăng ký và tải tệp theo quy trình vận hành. SMTP/email kết quả và worker chưa được xác nhận gửi thật. Chưa nghiệm thu trên điện thoại thật; chưa thực hiện restore toàn project trên staging.
+
+
 ## Cập nhật 06/12/2026: đồng nhất giao diện Admin
 
 - Goal: rà giao diện Admin trực tiếp trên Chrome, thống nhất với theme portal hiện có; không thêm tính năng hoặc chỉnh dữ liệu nghiệp vụ.
