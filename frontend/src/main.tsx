@@ -11,7 +11,6 @@ import './styles/refinements.css';
 import './styles/portal.css';
 import './styles/applications.css';
 import './styles/header-account.css';
-import './styles/content.css';
 
 void initializeAuth();
 createRoot(document.getElementById('root')!).render(

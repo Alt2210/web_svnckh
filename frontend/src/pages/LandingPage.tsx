@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useScrollMotion } from '../features/landing/useScrollMotion';
-import { LandingContentSection } from './ContentPages';
+import { ActivityCarousel } from '../features/landing/ActivityCarousel';
 import { SymbolIcon } from '../features/landing/SymbolIcon';
 import { HeaderAccount } from '../components/HeaderAccount';
 import { navigate } from '../lib/navigation';
 
 const navItems = [
   ['Mạng lưới', '#mang-luoi'],
-  ['Sự kiện', '#hoat-dong'],
+  ['Hoạt động', '#hoat-dong'],
   ['Tham gia', '#tham-gia'],
 ] as const;
 
@@ -46,6 +46,55 @@ const statementPhotos = [
   { src: 'assets/statement/vr-demonstration.jpg', alt: 'Học sinh trải nghiệm thiết bị thực tế ảo tại hoạt động khoa học công nghệ' },
   { src: 'assets/statement/regional-event.jpg', alt: 'Đại biểu tham dự chương trình khoa học thanh niên khu vực miền Nam' },
 ];
+
+const featuredActivities = [
+  {
+    id: 'knowledge-to-value',
+    tag: 'ĐỐI THOẠI TÀI NĂNG TRẺ · 10.11.2026',
+    title: 'Từ tri thức đến giá trị',
+    text: 'Tọa đàm về thương mại hóa nghiên cứu, công nghệ sâu và khởi nghiệp sáng tạo.',
+    mark: '01',
+    image: 'assets/activities/toa-dam-tu-tri-thuc-den-gia-tri.jpg',
+    imageAlt: 'Áp phích tọa đàm Từ tri thức đến giá trị, lúc 09h00 ngày 10 tháng 11 năm 2026 tại Đại học Bách khoa Hà Nội',
+    details: ['09h00, ngày 10.11.2026', 'Phòng Hội thảo C2, Đại học Bách khoa Hà Nội'],
+    source: 'https://tuoitre.vn/me-de-giong-doc-ai-review-phim-chia-se-cach-dua-nghien-cuu-khoa-hoc-ra-thi-truong-100261110193415365.htm',
+  },
+  {
+    id: 'young-talent-national-projects',
+    tag: 'TỌA ĐÀM KHOA HỌC · 10.11.2026',
+    title: 'Tài năng trẻ với những đại công trình quốc gia',
+    text: 'Tọa đàm về làm chủ công nghệ và những bài toán lớn dành cho nhà khoa học trẻ.',
+    mark: '02',
+    image: 'assets/activities/toa-dam-tai-nang-tre-dai-cong-trinh.jpg',
+    imageAlt: 'Áp phích tọa đàm Tài năng trẻ với những đại công trình quốc gia, lúc 14h00 ngày 10 tháng 11 năm 2026 tại Trường Đại học Xây dựng Hà Nội',
+    details: ['14h00, ngày 10.11.2026', 'Phòng 13H2, Trường Đại học Xây dựng Hà Nội'],
+    source: 'https://tienphong.vn/tai-nang-tre-truoc-co-hoi-giai-nhung-bai-toan-lon-cua-dat-nuoc-post1893190.tpo',
+  },
+  {
+    id: 'golden-globe-award-2026',
+    tag: 'GIẢI THƯỞNG KHOA HỌC CÔNG NGHỆ · 2026',
+    title: 'Giải thưởng Quả Cầu Vàng 2026',
+    text: 'Tôn vinh tài năng trẻ có thành tích nổi bật trong nghiên cứu khoa học và phát triển công nghệ.',
+    mark: '03',
+    image: 'assets/activities/qcv-2026.jpg',
+    imageAlt: 'Áp phích Giải thưởng Khoa học Công nghệ Quả Cầu Vàng năm 2026',
+    details: ['Hạn đăng ký: 15.08.2026', 'qcv.tainangviet.vn'],
+    source: 'https://qcv.tainangviet.vn/',
+  },
+  {
+    id: 'female-science-award-2026',
+    tag: 'GIẢI THƯỞNG NỮ SINH KHOA HỌC CÔNG NGHỆ · 2026',
+    title: 'Giải thưởng Nữ sinh Khoa học Công nghệ Việt Nam',
+    text: 'Ghi nhận và khuyến khích nữ sinh có thành tích tiêu biểu trong học tập, nghiên cứu khoa học và công nghệ.',
+    mark: '04',
+    image: 'assets/activities/female-science-award-2026.jpg',
+    imageAlt: 'Áp phích Giải thưởng Nữ sinh Khoa học Công nghệ Việt Nam 2026',
+    details: ['Hạn đăng ký: 15.08.2026', 'gtns.tainangviet.vn'],
+    source: 'https://gtns.tainangviet.vn/',
+  },
+];
+
+const activities = featuredActivities;
 
 const faqs = [
   {
@@ -133,7 +182,6 @@ export default function LandingPage() {
               <a className="button button-yellow" href="#mang-luoi">Khám phá Mạng lưới <Arrow diagonal /></a>
               <a className="text-link" href="#tham-gia">Dành cho CLB <Arrow /></a>
             </div>
-            <a className="forum-home-highlight" href="#/dien-dan-svnckh-2026"><span className="forum-highlight-dot"/><span><b>Diễn đàn SVNCKH 2026</b><small>19.12.2026 · VinUni · Nhận hồ sơ đến 10.12</small></span><Arrow diagonal /></a>
           </div>
           <NetworkArtwork />
           <div className="hero-scene-copy" data-hero-panel="1"><span className="scene-label">02 / CỘNG ĐỒNG CÙNG TIẾN</span><h2>Đến vô vàn<br /><em>khả năng.</em></h2><p>Mỗi câu lạc bộ là một điểm sáng. Khi kết nối, những trải nghiệm riêng trở thành nguồn cảm hứng chung.</p><ul className="hero-facts"><li><b>Kết nối liên trường</b><span>Gặp gỡ những CLB có chung mối quan tâm.</span></li><li><b>Chia sẻ để phát triển</b><span>Cùng trao đổi kinh nghiệm và cách làm nghiên cứu.</span></li></ul></div>
@@ -150,7 +198,7 @@ export default function LandingPage() {
             <div className="intro-body" data-reveal>
               <p className="intro-lead">Mạng lưới CLB Sinh viên Nghiên cứu Khoa học Toàn quốc kết nối các tổ chức sinh viên cùng quan tâm đến nghiên cứu, sáng tạo và học hỏi.</p>
               <p>Thông qua một không gian thông tin chung, các CLB có thể giới thiệu hoạt động, tìm kiếm kết nối và tham gia các chương trình của Mạng lưới. Mỗi kết nối mới góp phần làm cộng đồng nghiên cứu trẻ thêm vững vàng.</p>
-              <a className="underlined-link" href="#hoat-dong">Khám phá Tin tức – Sự kiện <Arrow diagonal /></a>
+              <a className="underlined-link" href="#hoat-dong">Khám phá các hoạt động <Arrow diagonal /></a>
             </div>
           </div>
           <div className="pillar-grid">
@@ -179,7 +227,13 @@ export default function LandingPage() {
         </section>
         </div>
 
-        <LandingContentSection />
+        <div className="activities-track">
+        <section className="activities section-pad" id="hoat-dong">
+          <div className="section-kicker"><span>02</span><i /> CÙNG NHAU HOẠT ĐỘNG</div>
+          <div className="activities-heading"><h2>Một mạng lưới.<br /><em>Nhiều khả năng.</em></h2><p>Kết nối là điểm bắt đầu. Từ đó, các CLB cùng chia sẻ thông tin, khám phá cơ hội và tham gia những hoạt động chung.</p></div>
+          <ActivityCarousel items={activities} />
+        </section>
+        </div>
 
         <section className="connection-story section-pad" data-scene>
           <div className="section-kicker" data-reveal><span><SymbolIcon glyph="↗" /></span><i /> TỪ KẾT NỐI ĐẾN ĐỒNG HÀNH</div>
@@ -232,7 +286,7 @@ export default function LandingPage() {
         <div className="footer-main">
           <a className="brand brand-footer" href="#top"><img src={`${import.meta.env.BASE_URL}assets/logo-white.svg`} alt="" /><span className="brand-name"><b>SVNCKH</b><small>NETWORK</small></span></a>
           <div className="footer-affiliation"><img src={`${import.meta.env.BASE_URL}assets/cytast-logo-white.png`} alt="Logo Trung tâm Phát triển Khoa học, Công nghệ và Tài năng trẻ (CYTAST)" width="1439" height="1486" loading="lazy" decoding="async" /><p>Mạng lưới trực thuộc <strong>Trung tâm Phát triển Khoa học, Công nghệ và Tài năng trẻ (CYTAST)</strong></p></div>
-          <div className="footer-nav"><span>KHÁM PHÁ</span><a href="#mang-luoi">Về Mạng lưới</a><a href="#hoat-dong">Sự kiện</a><a href="#tham-gia">Cách tham gia</a></div>
+          <div className="footer-nav"><span>KHÁM PHÁ</span><a href="#mang-luoi">Về Mạng lưới</a><a href="#hoat-dong">Hoạt động</a><a href="#tham-gia">Cách tham gia</a></div>
           <div className="footer-contact"><span>LIÊN HỆ:</span><address>Số 7 Xã Đàn, phường Kim Liên, TP. Hà Nội</address><a href="#tham-gia">Tìm hiểu về cách tham gia <Arrow diagonal /></a></div>
         </div>
         <div className="footer-bottom"><span>© SVNCKH-NET</span><span>Mạng lưới CLB Sinh viên Nghiên cứu Khoa học Toàn quốc</span><a href="#top">Lên đầu trang ↑</a></div>
