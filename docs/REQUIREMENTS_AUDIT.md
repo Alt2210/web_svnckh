@@ -33,3 +33,5 @@
 Đợt này chỉ ghi cấu hình ghim của sự kiện thật; các bổ sung còn lại là giao diện/nhãn/xuất file. Giữ nguyên sự kiện, biểu mẫu, câu trả lời, tệp và trạng thái không giới hạn đăng ký. Không thêm dữ liệu QA lên production.
 
 Kiểm thử tập trung đã đạt: thông báo đứng trước hero; nội dung Quy chế đến Điều 18 và bảng phụ lục; tab hồ sơ đúng sự kiện; ZIP có mã trong tên file và không kèm CSV/tệp hành chính. Build Pages/TypeScript và whitespace đạt. Kết quả toàn bộ bộ test được ghi trong `status.md` và `LOCAL_QA_REPORT.md`.
+
+Bổ sung 07/12/2026: đã sửa lỗi giới hạn ngày hiệu lực không thống nhất giữa UTC/Vietnam phát hiện khi CI chạy qua nửa đêm. Migration 012 không sửa dữ liệu đã có. Toàn bộ 76 test đạt dưới TZ=UTC, build đạt; có test biên ngày/năm Việt Nam.

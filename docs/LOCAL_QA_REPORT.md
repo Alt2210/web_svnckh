@@ -1,5 +1,12 @@
 # Kết quả kiểm thử SVNCKH trên local
 
+## Sửa lỗi ngày hiệu lực qua nửa đêm Việt Nam — 07/12/2026
+
+- Workflow đầu của bản checklist bị chặn khi Việt Nam đã sang ngày mới nhưng runner còn ngày UTC cũ. Đã sửa giới hạn ngày trên form duyệt/công bố và 3 RPC liên quan để dùng cùng lịch Asia/Ho_Chi_Minh.
+- Migration 012 chỉ thay hàm/giữ quyền truy cập; đã chạy production sau backup và transaction đối chiếu dữ liệu gốc public/Auth/Storage, không sửa bản ghi đã lưu. Database QA được đặt UTC để tái hiện môi trường production/CI.
+- Toàn bộ **76/76 test đạt dưới TZ=UTC**, không bỏ qua (28 root, 14 frontend, 34 backend); thêm ca biên 23:59:59/00:00 Việt Nam và đổi năm. Build Pages/TypeScript và whitespace đạt. Các số 75 ở mục trước là lần chạy local trước khi phát hiện lỗi timezone trên CI.
+
+
 ## Hoàn tất checklist Diễn đàn/CLB và xem trước Quy chế — 06/12/2026
 
 - Đã đối chiếu từng mục trong [REQUIREMENTS_AUDIT.md](REQUIREMENTS_AUDIT.md). Các phần CLB chính thức/liên kết, 34 tỉnh/thành phố, nhóm lĩnh vực, minh chứng/đầu mối/cố vấn/đồng ý Quy chế và khu vực công bố thành viên đã có, được giữ nguyên.

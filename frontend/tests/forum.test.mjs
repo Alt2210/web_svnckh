@@ -1,3 +1,4 @@
+import {vietnamDateInput} from '../src/types/domain.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {forumOpen,FORUM_CLOSE,scoreTotal,needsThirdReview} from '../src/lib/forum.ts';
@@ -24,4 +25,10 @@ test('disabled browser storage does not break login destination handling',()=>{
  const original=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
  Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{getItem(){throw new Error('disabled');},setItem(){throw new Error('disabled');},removeItem(){throw new Error('disabled');}}});
  try{rememberDestination('forum');assert.equal(rememberedDestination(),'forum');clearDestination();assert.equal(rememberedDestination(),null);}finally{if(original)Object.defineProperty(globalThis,'sessionStorage',original);else delete globalThis.sessionStorage;}
+});
+
+test('date-only form limits follow Vietnam midnight rather than the host timezone',()=>{
+ assert.equal(vietnamDateInput(new Date('2026-12-06T16:59:59Z')),'2026-12-06');
+ assert.equal(vietnamDateInput(new Date('2026-12-06T17:00:00Z')),'2026-12-07');
+ assert.equal(vietnamDateInput(new Date('2026-12-31T17:00:00Z')),'2027-01-01');
 });

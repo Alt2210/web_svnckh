@@ -21,7 +21,8 @@ export async function createLocalSupabase({apiOrigin=LOCAL_API}={}){
  alter table storage.objects enable row level security;
  grant usage on schema public,auth,storage to anon,authenticated;grant usage on schema public to service_role;
  grant select,insert on storage.objects to authenticated;`);
- for(const name of ['202611160001_initial.sql','202611160002_events.sql','202611160003_simple_applications.sql','202611160004_admin_password_only.sql','202612060005_forum_content.sql','202612060006_club_extensions.sql','202612060007_forum_mail_queue.sql','202612060008_event_forms_content.sql','202612060009_event_registration_promotion.sql','202612060010_event_highlights.sql','202612060011_unlimited_event_registration.sql'])await db.exec(await readFile(new URL('../../backend/supabase/migrations/'+name,import.meta.url),'utf8'));
+ for(const name of ['202611160001_initial.sql','202611160002_events.sql','202611160003_simple_applications.sql','202611160004_admin_password_only.sql','202612060005_forum_content.sql','202612060006_club_extensions.sql','202612060007_forum_mail_queue.sql','202612060008_event_forms_content.sql','202612060009_event_registration_promotion.sql','202612060010_event_highlights.sql','202612060011_unlimited_event_registration.sql','202612070012_vietnam_decision_dates.sql'])await db.exec(await readFile(new URL('../../backend/supabase/migrations/'+name,import.meta.url),'utf8'));
+ await db.exec("set timezone='UTC'");
  async function addUser(email,name,verified=true){const id=randomUUID();const u={id,email,password:TEST_PASSWORD,verified,name};users.set(email,u);await db.query('insert into auth.users values($1,$2,$3,$4)',[id,email,verified?new Date():null,{full_name:name}]);return u;}
  await addUser('owner@local.invalid','QA Owner');await addUser('other@local.invalid','QA Other');
  const admin=await addUser('admin@local.invalid','QA Admin');await db.query("insert into public.access_roles values($1,'admin')",[admin.id]);

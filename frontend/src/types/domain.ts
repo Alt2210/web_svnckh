@@ -22,3 +22,7 @@ export interface EventRegistration { id: string; event_id: string; user_id: stri
 export interface EventFeedback { rating: number; comment: string }
 export interface EventAttendee { registration_id: string; user_id: string; full_name: string; email: string; status: EventRegistration['status']; queue_at: string; attended_at: string | null; rating: number | null; feedback: string | null }
 export const eventLabels: Record<string, string> = { draft: 'Bản nháp', published: 'Đã công bố', completed: 'Đã kết thúc', cancelled: 'Đã hủy', registered: 'Đã xác nhận', waitlisted: 'Danh sách chờ', attended: 'Đã tham dự', onsite: 'Trực tiếp', online: 'Trực tuyến', hybrid: 'Kết hợp', public: 'Công khai', authenticated: 'Tài khoản đã xác minh' };
+
+export function vietnamDateInput(value: Date | number = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(value);
+}
