@@ -96,6 +96,7 @@ function NetworkArtwork() {
 export default function LandingPage() {
   const openApplication = () => { setMenuOpen(false); navigate('/clb'); };
   const pageRef = useRef<HTMLDivElement>(null);
+  const [regulationOpen,setRegulationOpen]=useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   useScrollMotion(pageRef);
@@ -206,7 +207,7 @@ export default function LandingPage() {
             <p className="join-intro">Quy trình được tổ chức theo từng đợt để thông tin rõ ràng, hồ sơ được xem xét và trạng thái được theo dõi.</p>
           </div>
           <div className="document-links join-documents"><a href="#/tai-lieu/quy-che">Xem Quy chế Mạng lưới</a><a href={`${import.meta.env.BASE_URL}documents/quy-che.docx`} download>Tải Quy chế</a></div>
-          <details className="join-regulation-preview"><summary>Xem trước Quy chế Tổ chức và hoạt động của Mạng lưới</summary><div className="regulation-preview-scroll" tabIndex={0} role="region" aria-label="Nội dung xem trước Quy chế"><DocumentContent id="quy-che" /></div></details>
+          <details className="join-regulation-preview" onToggle={e=>setRegulationOpen(e.currentTarget.open)}><summary>Xem trước Quy chế Tổ chức và hoạt động của Mạng lưới</summary><div className="regulation-preview-scroll" tabIndex={0} role="region" aria-label="Nội dung xem trước Quy chế">{regulationOpen&&<DocumentContent id="quy-che" />}</div></details>
           <div className="steps">
             {stages.map(([number, title, text], index) => <article className="step" data-reveal style={{ '--reveal-delay': `${index * 110}ms` } as CSSProperties} key={number}>
               <div className="step-top"><span>{number}</span>{index < stages.length - 1 && <i />}</div>

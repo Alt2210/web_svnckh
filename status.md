@@ -1,5 +1,12 @@
 # Trạng thái chỉnh sửa website SVNCKH
 
+## Xem trước Word và nhiều định dạng — 07/12/2026
+
+- Thay bản Word dựng lại bằng HTML bằng bộ xem trực tiếp DOCX gốc, tách CSS trong Shadow DOM; có phóng to/thu nhỏ/vừa chiều rộng. Bản đọc cũ được giữ ở mục mở rộng riêng. Quy chế tại Tham gia chỉ tải bộ xem khi được mở.
+- Thêm xem trước tài liệu đính kèm tin tức/sự kiện: DOCX, PDF, ảnh, TXT/CSV/Markdown/LOG. DOC cũ/định dạng chưa hỗ trợ và tệp lỗi có thông báo/tải gốc, không giả hiển thị thành công. Không gửi file qua dịch vụ xem bên ngoài và không đổi dữ liệu gốc.
+- **78/78 test đạt dưới UTC**, không bỏ qua (30 root, 14 frontend, 34 backend); kiểm tra cả 3 DOCX gốc, lề/font/bảng, zoom, PDF/ảnh/Unicode text và fallback lỗi. Build Pages/TypeScript và whitespace đạt. Chi tiết: [DOCUMENT_PREVIEW.md](docs/DOCUMENT_PREVIEW.md).
+
+
 ## Sửa lỗi ngày hiệu lực qua nửa đêm Việt Nam — 07/12/2026
 
 - Workflow đầu của bản checklist bị chặn khi Việt Nam đã sang ngày mới nhưng runner còn ngày UTC cũ. Đã sửa giới hạn ngày trên form duyệt/công bố và 3 RPC liên quan để dùng cùng lịch Asia/Ho_Chi_Minh.

@@ -1,6 +1,7 @@
+import { DocumentAttachment } from '../components/DocumentPreview';
 import { FORUM_SELECTION_NOTE } from '../lib/forum';
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowLeft, Download, Search } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import { EventShell } from './EventsPage';
 import { FeaturedEventsCarousel } from '../components/FeaturedEventsCarousel';
 import { highlightedEvents } from '../lib/event-highlights';
@@ -45,7 +46,7 @@ export function NewsEventsPage({kind='event'}:{kind?:'news'|'event'}) {
 export function NewsPostDetailPage({id}:{id:string}) {
   const query=useAsyncData(()=>loadNewsPost(id),id);
   const data=query.data;
-  return <EventShell title={data?.post.title||'Tin tức'} subtitle={data?.post.category}><a className="p-back" href="#/tin-tuc"><ArrowLeft size={16}/> Tất cả tin tức</a>{query.error&&<Notice tone="error">{query.error}</Notice>}{data&&<article className="news-detail">{data.post.cover_path&&<img className="news-detail-cover" src={publicContentUrl(data.post.cover_path)} alt=""/>}<span className="portal-eyebrow">{data.post.category}</span><h1>{data.post.title}</h1><time>{data.post.published_at&&dateLabel(data.post.published_at)}</time><p className="news-summary">{data.post.summary}</p><div className="news-body">{data.post.body.split(/\n{2,}/).filter(Boolean).map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div>{data.documents.length>0&&<section className="news-downloads"><h2>Tài liệu đính kèm</h2>{data.documents.map(doc=><a key={doc.id} href={publicContentUrl(doc.path)} download={doc.file_name}><Download size={17}/>{doc.file_name}</a>)}</section>}</article>}</EventShell>;
+  return <EventShell title={data?.post.title||'Tin tức'} subtitle={data?.post.category}><a className="p-back" href="#/tin-tuc"><ArrowLeft size={16}/> Tất cả tin tức</a>{query.error&&<Notice tone="error">{query.error}</Notice>}{data&&<article className="news-detail">{data.post.cover_path&&<img className="news-detail-cover" src={publicContentUrl(data.post.cover_path)} alt=""/>}<span className="portal-eyebrow">{data.post.category}</span><h1>{data.post.title}</h1><time>{data.post.published_at&&dateLabel(data.post.published_at)}</time><p className="news-summary">{data.post.summary}</p><div className="news-body">{data.post.body.split(/\n{2,}/).filter(Boolean).map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div>{data.documents.length>0&&<section className="news-downloads"><h2>Tài liệu đính kèm</h2>{data.documents.map(doc=><DocumentAttachment key={doc.id} src={publicContentUrl(doc.path)} fileName={doc.file_name}/>)}</section>}</article>}</EventShell>;
 }
 
 type FileAnswer={path:string;name:string;size:number;type:string};
