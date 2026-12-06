@@ -53,9 +53,9 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
   await scenario('guest: landing, forum, documents, legacy article and protected routes',async()=>{
    await screen.findByRole('link',{name:/Xem tất cả sự kiện/});
    assert.ok(screen.getAllByRole('link',{name:'Sự kiện'}).length>=1);
-   await route('/su-kien/dien-dan-svnckh-2026');await heading('Diễn đàn Sinh viên nghiên cứu khoa học 2026');
+   await route('/su-kien/dien-dan-svnckh-2026');await heading('Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');
    assert.ok(screen.getByText(/hết ngày 10\/12\/2026/));
-   await route('/tai-lieu/the-le');await heading('Thể lệ tham dự Diễn đàn SVNCKH 2026');assert.ok(screen.getByText('THỂ LỆ'));
+   await route('/tai-lieu/the-le');await heading('Thể lệ tham dự Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');assert.ok(screen.getByText('THỂ LỆ'));
    await user.click(screen.getByRole('button',{name:'In / Lưu PDF'}));assert.equal(printed,1);
    await route('/tai-lieu/xac-nhan-giang-vien');await heading('Xác nhận của giảng viên hướng dẫn');assert.ok(screen.getByText(/Mẫu tham khảo/));
    await route('/tin-tuc/knowledge-to-value');await heading('Từ tri thức đến giá trị');assert.ok(screen.getByRole('link',{name:/nguồn tham khảo/}));
@@ -66,7 +66,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
   await scenario('auth: invalid password, valid login, return destination and admin protection',async()=>{
    await fill('Email cá nhân','owner@local.invalid');await fill(/^Mật khẩu/,'wrong-password');await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));
    await screen.findByText('Email hoặc mật khẩu không đúng.');
-   await fill(/^Mật khẩu/,TEST_PASSWORD);await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await heading('Hồ sơ Diễn đàn SVNCKH 2026');
+   await fill(/^Mật khẩu/,TEST_PASSWORD);await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await heading('Hồ sơ Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');
    await route('/admin/tin-tuc/luu-tru');await heading('Không có quyền truy cập');
    await logout();await login('admin@local.invalid');await heading('Quản lý & duyệt hồ sơ');
   });
@@ -89,7 +89,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await user.click(await screen.findByRole('button',{name:'Lưu nháp / Gỡ công khai'}));await screen.findByText(/Đã lưu bản nháp/);await logout();await route('/tin-tuc/bai-kiem-thu-local');await waitFor(()=>assert.ok(screen.queryByRole('alert')));
   });
   await scenario('forum applicant: member limits, validation, files, draft, submit and immutable version',async()=>{
-   await login('owner@local.invalid','forum');await heading('Hồ sơ Diễn đàn SVNCKH 2026');await user.click(await screen.findByRole('button',{name:'Tạo hồ sơ Diễn đàn'}));
+   await login('owner@local.invalid','forum');await heading('Hồ sơ Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');await user.click(await screen.findByRole('button',{name:'Tạo hồ sơ Diễn đàn'}));
    await screen.findByLabelText('Tên đề tài');await user.click(screen.getByRole('button',{name:'+ Thêm sinh viên'}));await user.click(screen.getByRole('button',{name:'+ Thêm sinh viên'}));
    assert.equal(screen.getAllByLabelText('Họ và tên').length,3);assert.equal(screen.queryByRole('button',{name:'+ Thêm sinh viên'}),null);
    await user.click(screen.getAllByRole('button',{name:'Xóa sinh viên này'}).at(-1));await user.click(screen.getAllByRole('button',{name:'Xóa sinh viên này'}).at(-1));
@@ -123,7 +123,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await user.selectOptions(screen.getByLabelText('Kết quả'),'selected');await fill('Nhận xét gửi người nộp / căn cứ quyết định','Hội đồng chọn nhóm tham dự Diễn đàn.');await user.click(screen.getByRole('button',{name:'Lưu kết quả'}));await screen.findByText(/Đã lưu kết quả/);
    await logout();await login('owner@local.invalid','forum');await user.click(await screen.findByRole('button',{name:/Đề tài QA Diễn đàn đã bổ sung/}));await user.click(await screen.findByRole('button',{name:'Nhóm xác nhận tham dự'}));await screen.findByText('Đã ghi nhận phản hồi của nhóm.');
    assert.equal((await qa.sql('select response from public.forum_applications where id=$1',[forumId])).rows[0].response,'accepted');
-   await logout();await login('other@local.invalid','forum');await heading('Hồ sơ Diễn đàn SVNCKH 2026');assert.equal(screen.queryByRole('button',{name:/Đề tài QA Diễn đàn/}),null);
+   await logout();await login('other@local.invalid','forum');await heading('Hồ sơ Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');assert.equal(screen.queryByRole('button',{name:/Đề tài QA Diễn đàn/}),null);
    await assert.rejects(()=>services.forum.loadForum(forumId));
   });
   await scenario('official club: complete draft, evidence, submit, admin recognition and directory',async()=>{
@@ -274,7 +274,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
   await scenario('signup, verification gate, cooldown, password recovery and reset use synthetic Auth only',async()=>{
    await logout();await route('/dang-ky?next=forum');await heading('Bắt đầu một kết nối mới.');await fill('Họ và tên','QA Signup');await fill('Email cá nhân','signup@local.invalid');await fill(/^Mật khẩu/,TEST_PASSWORD);await fill('Nhập lại mật khẩu',TEST_PASSWORD);await user.click(screen.getByLabelText(/Tôi đồng ý để hệ thống/));await user.click(screen.getByRole('button',{name:/^Tạo tài khoản/}));await screen.findByRole('heading',{name:'Kiểm tra hộp thư của bạn'});assert.equal(screen.getByRole('button',{name:/Gửi lại sau/}).disabled,true);
    await route('/dang-nhap?next=forum');await heading('Chào mừng trở lại.');await fill('Email cá nhân','signup@local.invalid');await fill(/^Mật khẩu/,TEST_PASSWORD);await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await screen.findByText('Bạn cần xác minh email trước khi đăng nhập.');
-   await qa.confirm('signup@local.invalid');await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await heading('Hồ sơ Diễn đàn SVNCKH 2026');
+   await qa.confirm('signup@local.invalid');await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await heading('Hồ sơ Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');
    await route('/dat-lai-mat-khau');await heading('Đặt mật khẩu mới.');await fill(/^Mật khẩu/,'Another-Local-QA-123');await fill('Nhập lại mật khẩu','Another-Local-QA-123');await user.click(screen.getByRole('button',{name:/Lưu mật khẩu mới/}));await screen.findByText('Đã cập nhật mật khẩu và đăng xuất các phiên. Bạn có thể đăng nhập lại.');
    await login('signup@local.invalid','','Another-Local-QA-123');await heading('Hồ sơ câu lạc bộ');await logout();
    const originalNow=Date.now;Date.now=()=>originalNow()+61000;

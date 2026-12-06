@@ -11,7 +11,8 @@ test('public pages render forum links and supplied documents without using live 
   const {AuthProvider}=await server.ssrLoadModule('/src/contexts/AuthContext.tsx');
   const render=(Component,props={})=>renderToString(createElement(AuthProvider,null,createElement(Component,props)));
   const {default:Info}=await server.ssrLoadModule('/src/pages/ForumInfoPage.tsx');
-  const info=render(Info);assert.match(info,/19\/12\/2026/);assert.match(info,/10\/12\/2026/);assert.match(info,/#\/dien-dan\/2026\/ho-so/);
+  const {FORUM_TITLE,FORUM_DESCRIPTION,FORUM_DAYTIME_END}=await server.ssrLoadModule('/src/lib/forum.ts');assert.equal(FORUM_TITLE,'Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');assert.match(FORUM_DESCRIPTION,/tối đa 20 nhóm/);assert.match(FORUM_DESCRIPTION,/chưa có giờ kết thúc cụ thể/);assert.equal(FORUM_DAYTIME_END,'2026-12-19T18:45:00+07:00');
+  const info=render(Info);assert.match(info,/Sinh viên nghiên cứu khoa học/);assert.match(info,/19\/12\/2026/);assert.match(info,/10\/12\/2026/);assert.match(info,/#\/dien-dan\/2026\/ho-so/);
   const {default:Document}=await server.ssrLoadModule('/src/pages/DocumentPage.tsx');
   const rules=render(Document,{id:'the-le'});assert.match(rules,/THỂ LỆ/);assert.match(rules,/Điều 6/);assert.doesNotMatch(rules,/QUY CHẾ/);
   const regulation=render(Document,{id:'quy-che'});assert.match(regulation,/Điều 18/);

@@ -1,5 +1,14 @@
 # Kết quả kiểm thử SVNCKH trên local
 
+## Đối chiếu lại DOCX gốc ngày 06/12/2026
+
+- Đã đọc toàn bộ Kế hoạch, Thể lệ và Quy chế trong docs của workspace. Tên chính thức: **Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026**. Bảng đối chiếu nội dung và điều/mục nguồn: [FORUM_CONTENT_REVIEW.md](FORUM_CONTENT_REVIEW.md).
+- Đồng bộ tên ở thông tin sự kiện thật, carousel (dùng cùng dữ liệu sự kiện), trang thông tin/fallback, hồ sơ, tiêu đề tài liệu và mẫu tạo sự kiện. Bổ sung mô tả chính xác về RIVF, CYTAST, đối tượng, hồ sơ, xét chọn, lịch dự kiến, quyền lợi và hai đầu mối liên hệ.
+- Bỏ giờ 20:00 không có trong DOCX. Mốc cuối phần lịch có giờ cụ thể là 18:45; Gala buổi tối, chưa ấn định giờ kết thúc. Trang chi tiết và Admin ghi rõ ý nghĩa này. Không đổi hạn nhận hồ sơ đã được chủ dự án xác nhận.
+- Sự kiện giữ cùng ID, 50 chỗ theo chỉ dẫn và quyền Admin quản lý; biểu mẫu 12 trường/cụm trường cùng carousel giữ nguyên. Nêu rõ cấu hình chỗ không thay kết quả tuyển chọn tối đa 20 nhóm/thư mời của BTC. Transaction sửa metadata có sao lưu và kiểm tra các trường không liên quan.
+- Kiểm chứng: toàn bộ 73/73 test đạt (26 root, 13 frontend, 34 backend), không bỏ qua; build Pages/TypeScript và whitespace đạt. Lần chạy chọn lọc trước đó có lỗi do thứ tự phiên đăng nhập giữa các ca; lần chạy toàn bộ theo thứ tự đã đạt. Không dùng dữ liệu QA trên production.
+
+
 ## Production đã cập nhật ngày 06/12/2026
 
 - Đã áp dụng migration 005–010 vào Supabase thật qua Management API trong một transaction, sau khi thử trên bản phục hồi public cục bộ. Kiểm tra trong transaction xác nhận dữ liệu gốc public/Auth/Storage không thay đổi; lỗi sẽ rollback.

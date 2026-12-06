@@ -1,3 +1,4 @@
+import { FORUM_TITLE, FORUM_LOCATION, FORUM_START } from './forum';
 import type { ContentFeed } from '../services/event-content.service';
 import { legacyActivities } from './legacy-activities';
 
@@ -15,7 +16,7 @@ export function contentCatalog(feed?: ContentFeed): CatalogItem[] {
   ];
   // A documented programme stays discoverable before an admin publishes its event record.
   // This links to its existing information page and never creates a fake registration/database row.
-  if(!items.some(item=>item.kind==='event'&&/diễn đàn.*(?:svnckh|sinh viên nghiên cứu khoa học).*2026/i.test(item.title)))items.push({id:'forum-info-2026',kind:'event',title:'Diễn đàn Sinh viên nghiên cứu khoa học 2026',summary:'19/12/2026 tại Trường Đại học VinUni, Hà Nội. Xem chương trình, thể lệ và hướng dẫn gửi hồ sơ.',category:'Diễn đàn',date:'2026-12-19T08:30:00+07:00',href:'#/su-kien/dien-dan-svnckh-2026',pinned:false,featured:false});
+  if(!items.some(item=>item.kind==='event'&&/diễn đàn.*(?:svnckh|sinh viên nghiên cứu khoa học).*2026/i.test(item.title)))items.push({id:'forum-info-2026',kind:'event',title:FORUM_TITLE,summary:`19/12/2026 tại ${FORUM_LOCATION}. Xem chương trình, thể lệ và hướng dẫn gửi hồ sơ.`,category:'Diễn đàn',date:FORUM_START,href:'#/su-kien/dien-dan-svnckh-2026',pinned:false,featured:false});
   return items;
 }
 export interface CatalogFilters {search:string;kind:string;category:string;from:string;to:string;sort:string}
