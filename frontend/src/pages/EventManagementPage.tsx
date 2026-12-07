@@ -37,6 +37,7 @@ export default function EventManagementPage() {
   const events = query.data?.events.filter((e) => filter === 'all' || e.status === filter);
   return <PortalLayout title="Tổ chức hoạt động" subtitle="Chuẩn bị chương trình, công bố đăng ký và theo dõi người tham gia.">
     {query.admin&&<EventHighlightsEditor/>}{query.needsMfa && <Notice>Quản lý hoạt động cấp Mạng lưới cần xác thực hai bước. <a href="#/bao-mat">Mở bảo mật tài khoản →</a></Notice>}
+    {query.admin&&<Notice>Banner đầu trang chủ lấy nội dung từ sự kiện công khai đang ghim. Bấm “Ghim sự kiện” để hiển thị, “Bỏ ghim” để gỡ; sửa tiêu đề, địa điểm, thời gian và hạn đăng ký trong sự kiện. Nếu ghim nhiều sự kiện, banner ưu tiên sự kiện có ngày bắt đầu sớm nhất và chưa kết thúc. Banner tự ẩn theo giờ kết thúc hoặc trạng thái đã hủy/đã kết thúc. Carousel được cấu hình riêng ở trên.</Notice>}
     <div className="page-actions"><p>Danh sách sự kiện, biểu mẫu và đăng ký tham gia.</p>{canCreate && <a className="p-btn" href="#/quan-ly-hoat-dong/tao">+ Tạo hoạt động</a>}</div>
     {query.admin&&!query.data?.events.some(event=>/diễn đàn.*2026/i.test(event.title))&&<p><a className="text-button" href="#/admin/su-kien/tao?template=forum-2026">Tạo sự kiện {FORUM_TITLE} từ thông tin chương trình</a></p>}
     {error && <Notice tone="error">{error}</Notice>}{message && <Notice tone="success">{message}</Notice>}{query.error && <Notice tone="error">{query.error}</Notice>}

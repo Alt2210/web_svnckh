@@ -25,8 +25,8 @@ function CatalogImage({item}:{item:CatalogItem}) {
 export function ContentTile({item}:{item:CatalogItem}) {
  return <article className="content-tile"><a className="content-tile-image" href={item.href} aria-label={item.title}><CatalogImage item={item}/></a><div className="content-tile-copy"><small>{item.kind==='event'?'Sự kiện':'Tin tức'} · {item.category}{item.pinned?' · Đã ghim':''}</small><h3><a href={item.href}>{item.title}</a></h3>{item.date?<time dateTime={item.date}>{dateLabel(item.date)}</time>:<span className="content-archive-label">Tư liệu chương trình</span>}</div></article>;
 }
-export function LandingContentSection(){
- const query=useAsyncData(listContentFeed,'home-news-events');const all=contentCatalog(query.data||undefined);
+export function LandingContentSection({feed,loading,error}:{feed:import('../services/event-content.service').ContentFeed|null;loading:boolean;error:string}){
+ const query={data:feed,loading,error};const all=contentCatalog(feed||undefined);
  const news=filterCatalog(all,{search:'',kind:'news',category:'all',from:'',to:'',sort:'newest'}).slice(0,4);
  return <section className="activities section-pad" id="su-kien"><div className="section-kicker"><span>02</span><i/>TIN TỨC &amp; SỰ KIỆN</div>{query.loading?<Notice>Đang tải…</Notice>:<>{query.error&&<Notice tone="error">{query.error}</Notice>}<FeaturedEventsCarousel events={highlightedEvents(query.data)}/><div className="activities-heading"><h2>Tin tức</h2><a className="underlined-link" href="#/tin-tuc">Tất cả tin tức →</a></div>{news.length?<div className="home-content-grid">{news.map(item=><ContentTile key={item.id} item={item}/>)}</div>:<p>Các thông báo mới sẽ được đăng tại đây.</p>}<a className="underlined-link" href="#/su-kien">Xem tất cả sự kiện →</a></>}</section>;
 }

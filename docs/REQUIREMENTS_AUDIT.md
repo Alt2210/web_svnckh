@@ -4,7 +4,7 @@
 
 ## 2. Trang thông tin và thu hồ sơ Diễn đàn
 
-- [x] **Thông báo tại màn hình đầu trang chủ.** Bổ sung dải thông báo trước khối hero: tên chính thức, ngày 19/12/2026, VinUni, hạn hết ngày 10/12/2026 và liên kết thông tin/nộp hồ sơ. Dùng màu và nút của theme hiện có.
+- [x] **Thông báo tại màn hình đầu trang chủ.** Dải thông báo trước hero lấy tiêu đề, thời gian, địa điểm, hạn đăng ký và liên kết từ sự kiện công khai được ghim trong Admin. Ghim/Bỏ ghim điều khiển banner; tự ẩn tại giờ kết thúc, chỉ hiển thị sự kiện còn ở trạng thái đã công bố. Nếu nhiều sự kiện được ghim, ưu tiên ngày bắt đầu sớm nhất trong số sự kiện chưa kết thúc. Không còn nội dung Diễn đàn cố định trong code. Dùng màu và nút của theme hiện có.
 - [x] **Đầu mục Sự kiện.** Đã bật ghim cho sự kiện production hiện có; giữ vị trí 1 trong carousel. Không tạo bản ghi trùng. Ghim và carousel là hai cấu hình độc lập, Admin chỉnh được.
 - [x] **Tài liệu công bố.** Trang thông tin có xem/tải Kế hoạch, Thể lệ, mẫu IEEE hai cột và trang xác nhận giảng viên để in/lưu PDF. Bổ sung liên kết tải DOCX trực tiếp ở trang chi tiết. Mẫu xác nhận hiện là mẫu tham khảo theo Thể lệ, được ghi rõ; chưa có mẫu riêng của BTC được cung cấp để thay thế.
 - [x] **Thông tin đề tài và câu hỏi Hội đồng.** Mẫu form gồm tên đề tài, lĩnh vực, thông tin nghiên cứu và câu hỏi Hội đồng.

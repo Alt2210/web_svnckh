@@ -1,4 +1,6 @@
-import { FORUM_TITLE, FORUM_LOCATION, FORUM_PATH } from '../lib/forum';
+import { EventAnnouncement } from '../components/EventAnnouncement';
+import { useAsyncData } from '../hooks/useAsyncData';
+import { listContentFeed } from '../services/event-content.service';
 import { DocumentContent } from '../components/DocumentContent';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useScrollMotion } from '../features/landing/useScrollMotion';
@@ -94,6 +96,13 @@ function NetworkArtwork() {
 }
 
 export default function LandingPage() {
+  const content = useAsyncData(listContentFeed, 'home-news-events');
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') content.reload(); };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
+  }, []);
   const openApplication = () => { setMenuOpen(false); navigate('/clb'); };
   const pageRef = useRef<HTMLDivElement>(null);
   const [regulationOpen,setRegulationOpen]=useState(false);
@@ -128,7 +137,7 @@ export default function LandingPage() {
       </header>
 
       <main id="top">
-        <aside className="landing-forum-banner" aria-label="Thông báo Diễn đàn"><div><strong>{FORUM_TITLE}</strong><p>19/12/2026 tại {FORUM_LOCATION}. Hạn nộp hồ sơ: hết ngày 10/12/2026.</p></div><a className="button button-yellow" href={`#${FORUM_PATH}`}>Thông tin & nộp hồ sơ <Arrow diagonal /></a></aside>
+        <EventAnnouncement events={content.data?.events || []} />
         <div className="hero-track" data-scene data-pinned>
         <section className="hero">
           <div className="hero-grain" />
@@ -185,7 +194,7 @@ export default function LandingPage() {
         </section>
         </div>
 
-        <LandingContentSection />
+        <LandingContentSection feed={content.data} loading={content.loading} error={content.error} />
 
         <section className="connection-story section-pad" data-scene>
           <div className="section-kicker" data-reveal><span><SymbolIcon glyph="↗" /></span><i /> TỪ KẾT NỐI ĐẾN ĐỒNG HÀNH</div>

@@ -290,3 +290,11 @@ git diff --check
 - Các file liên quan: `frontend/public/assets/forum-2026-cover.jpg`, `frontend/public/documents/{ke-hoach,the-le}.pdf`, `DocumentContent.tsx`, `DocumentPage.tsx`, `EventCover.tsx`, `LandingPage.tsx`, các liên kết sự kiện và CSS.
 - Trạng thái dữ liệu: đã lưu dự phòng bản ghi Diễn đàn trước khi cập nhật. Chỉ đổi ảnh bìa; dữ liệu sự kiện khác giữ nguyên. PDF sao chép nguyên byte từ `docs`; Word gốc vẫn được giữ lại. Không hiển thị bản đọc HTML cũ bên dưới PDF mới.
 - Cần kiểm tra tiếp: xem/tải cả hai PDF trên web thật; ảnh bìa tại carousel, danh sách và chi tiết; footer desktop/mobile và liên kết email. Không cần thêm tính năng mới.
+# Cập nhật 07/12/2026 — banner trang chủ theo sự kiện được ghim
+
+- Goal: quản lý banner bằng Admin và tự ẩn khi sự kiện kết thúc.
+- Missions: thay banner Diễn đàn cố định bằng sự kiện công khai được ghim; lấy tiêu đề, thời gian, địa điểm, hạn đăng ký và liên kết từ sự kiện. Ghim nhiều sự kiện thì chọn ngày bắt đầu sớm nhất trong số sự kiện chưa kết thúc; không có sự kiện phù hợp thì không hiện banner.
+- Các file liên quan: `EventAnnouncement.tsx`, `lib/event-banner.ts`, `LandingPage.tsx`, `ContentPages.tsx`, `EventManagementPage.tsx`, `tests/event-banner.test.mjs`, `tests/public-render.test.mjs`.
+- Trạng thái hiện tại: dùng nút Ghim/Bỏ ghim sẵn có trong Admin → Sự kiện, độc lập với carousel; tự ẩn tại `ends_at` ngay khi trang còn mở, hoặc khi dữ liệu sự kiện đã hủy/đã kết thúc được tải lại. Khi trở lại tab, trang lấy lại cấu hình. Dùng chung một lần tải dữ liệu cho banner và nội dung trang chủ. Không thay đổi dữ liệu hay schema.
+- Kiểm tra: selector loại sự kiện nháp, riêng tư, bỏ ghim, hủy, đã kết thúc và thời gian lỗi; kiểm tra đúng mốc kết thúc và chuyển sự kiện tiếp theo; test giao diện tự ẩn không cần tải lại và cập nhật nội dung theo sự kiện.
+- Cần test tiếp trên web thật: Ghim/Bỏ ghim, sửa thông tin sự kiện, kiểm tra banner tự ẩn theo giờ kết thúc. Không cần tạo tính năng mới.
