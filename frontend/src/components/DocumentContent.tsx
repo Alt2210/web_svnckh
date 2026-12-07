@@ -10,5 +10,5 @@ export function DocumentText({id}:{id:string}) {
 export function DocumentContent({id}:{id:string}) {
  const doc=documentData.find(item=>item.id===id);
  if(!doc)return null;
- return <div className="document-content"><DocumentPreview src={import.meta.env.BASE_URL+'documents/'+doc.filename} fileName={doc.filename} title={doc.title}/><details className="document-text-alternative"><summary>Bản đọc nội dung (không giữ bố cục Word)</summary><DocumentText id={id}/></details></div>;
+ return <div className="document-content"><DocumentPreview src={import.meta.env.BASE_URL+'documents/'+doc.filename} fileName={doc.filename} title={doc.title}/>{!doc.filename.endsWith('.pdf')&&<details className="document-text-alternative"><summary>Bản đọc nội dung (không giữ bố cục Word)</summary><DocumentText id={id}/></details>}</div>;
 }

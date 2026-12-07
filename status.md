@@ -283,3 +283,10 @@ git diff --check
 - Toàn bộ test mới nhất: 73/73 đạt, không bỏ qua; build Pages/TypeScript đạt.
 - Chỉ đưa mã nguồn, migration và tài liệu QA lên Git. Dữ liệu sự kiện/tin tức/tài khoản giả nằm trong database QA ở bộ nhớ, không được xuất hay đưa vào website thật. Không đưa .env, bootstrap-admin.sql hoặc bản backup lên Git.
 - Không chạy migration lên Supabase thật và không thay đổi/xóa sự kiện, tin tức thật. Workflow main tự build/test rồi deploy Pages. Các chức năng phụ thuộc migration 008–010 cần được vận hành database riêng.
+# Cập nhật 07/12/2026 — ảnh bìa, PDF và footer
+
+- Goal: dùng ảnh bìa và hai PDF Diễn đàn mới do người quản trị cung cấp; cập nhật thông tin footer.
+- Missions: thay ảnh bìa sự kiện thật; chuyển toàn bộ liên kết xem/tải Kế hoạch và Thể lệ sang PDF; tên Trung tâm một dòng trên desktop, email `tainangviet.twd@gmail.com` ở dòng dưới. Màn hình nhỏ cho phép tên xuống dòng để không tràn ngang.
+- Các file liên quan: `frontend/public/assets/forum-2026-cover.jpg`, `frontend/public/documents/{ke-hoach,the-le}.pdf`, `DocumentContent.tsx`, `DocumentPage.tsx`, `EventCover.tsx`, `LandingPage.tsx`, các liên kết sự kiện và CSS.
+- Trạng thái dữ liệu: đã lưu dự phòng bản ghi Diễn đàn trước khi cập nhật. Chỉ đổi ảnh bìa; dữ liệu sự kiện khác giữ nguyên. PDF sao chép nguyên byte từ `docs`; Word gốc vẫn được giữ lại. Không hiển thị bản đọc HTML cũ bên dưới PDF mới.
+- Cần kiểm tra tiếp: xem/tải cả hai PDF trên web thật; ảnh bìa tại carousel, danh sách và chi tiết; footer desktop/mobile và liên kết email. Không cần thêm tính năng mới.

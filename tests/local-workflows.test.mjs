@@ -55,7 +55,7 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    assert.ok(screen.getAllByRole('link',{name:'Sự kiện'}).length>=1);
    await route('/su-kien/dien-dan-svnckh-2026');await heading('Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');
    assert.ok(screen.getByText(/hết ngày 10\/12\/2026/));
-   await route('/tai-lieu/the-le');await heading('Thể lệ tham dự Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');assert.ok(screen.getByText('THỂ LỆ'));
+   await route('/tai-lieu/the-le');await heading('Thể lệ tham dự Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');assert.equal(screen.getByRole('link',{name:'Tải bản PDF gốc'}).getAttribute('href'),'/documents/the-le.pdf');
    await user.click(screen.getByRole('button',{name:'In / Lưu PDF'}));assert.equal(printed,1);
    await route('/tai-lieu/xac-nhan-giang-vien');await heading('Xác nhận của giảng viên hướng dẫn');assert.ok(screen.getByText(/Mẫu tham khảo/));
    await route('/tin-tuc/knowledge-to-value');await heading('Từ tri thức đến giá trị');assert.ok(screen.getByRole('link',{name:/nguồn tham khảo/}));

@@ -240,7 +240,7 @@ export default function LandingPage() {
       <footer className="footer">
         <div className="footer-main">
           <a className="brand brand-footer" href="#top"><img src={`${import.meta.env.BASE_URL}assets/logo-white.svg`} alt="" /><span className="brand-name"><b>SVNCKH</b><small>NETWORK</small></span></a>
-          <div className="footer-affiliation"><img src={`${import.meta.env.BASE_URL}assets/cytast-logo-white.png`} alt="Logo Trung tâm Phát triển Khoa học, Công nghệ và Tài năng trẻ (CYTAST)" width="1439" height="1486" loading="lazy" decoding="async" /><p>Mạng lưới trực thuộc <strong>Trung tâm Phát triển Khoa học, Công nghệ và Tài năng trẻ (CYTAST)</strong></p></div>
+          <div className="footer-affiliation"><img src={`${import.meta.env.BASE_URL}assets/cytast-logo-white.png`} alt="Logo Trung tâm Phát triển Khoa học, Công nghệ và Tài năng trẻ (CYTAST)" width="1439" height="1486" loading="lazy" decoding="async" /><p><strong>Trung tâm Phát triển Khoa học, Công nghệ và Tài năng trẻ</strong><a href="mailto:tainangviet.twd@gmail.com">tainangviet.twd@gmail.com</a></p></div>
           <div className="footer-nav"><span>KHÁM PHÁ</span><a href="#mang-luoi">Về Mạng lưới</a><a href="#su-kien">Sự kiện</a><a href="#tham-gia">Cách tham gia</a></div>
           <div className="footer-contact"><span>LIÊN HỆ:</span><address>Số 7 Xã Đàn, phường Kim Liên, TP. Hà Nội</address><a href="#tham-gia">Tìm hiểu về cách tham gia <Arrow diagonal /></a></div>
         </div>
