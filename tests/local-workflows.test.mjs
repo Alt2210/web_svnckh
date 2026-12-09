@@ -306,13 +306,16 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await fill('Tên câu lạc bộ','không khớp');await screen.findByRole('heading',{name:'Chưa có CLB phù hợp'});await fill('Tên câu lạc bộ','lọc QA');await screen.findByRole('heading',{name:'CLB lọc QA'});await user.selectOptions(screen.getByLabelText('Lĩnh vực'),'Y dược');await screen.findByRole('heading',{name:'Chưa có CLB phù hợp'});await user.selectOptions(screen.getByLabelText('Lĩnh vực'),'Kỹ thuật – Công nghệ');await screen.findByRole('heading',{name:'CLB lọc QA'});
   });
   await scenario('signup, verification gate, cooldown, password recovery and reset use synthetic Auth only',async()=>{
+   const originalNow=Date.now;Date.now=()=>originalNow()+61000;
+   try {
    await logout();await route('/dang-ky?next=forum');await heading('Bắt đầu một kết nối mới.');await fill('Họ và tên','QA Signup');await fill('Email cá nhân','signup@local.invalid');await fill(/^Mật khẩu/,TEST_PASSWORD);await fill('Nhập lại mật khẩu',TEST_PASSWORD);await user.click(screen.getByLabelText(/Tôi đồng ý để hệ thống/));await user.click(screen.getByRole('button',{name:/^Tạo tài khoản/}));await screen.findByRole('heading',{name:'Kiểm tra hộp thư của bạn'});assert.equal(screen.getByRole('button',{name:/Gửi lại sau/}).disabled,true);
    await route('/dang-nhap?next=forum');await heading('Chào mừng trở lại.');await fill('Email cá nhân','signup@local.invalid');await fill(/^Mật khẩu/,TEST_PASSWORD);await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await screen.findByText('Bạn cần xác minh email trước khi đăng nhập.');
    await qa.confirm('signup@local.invalid');await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));await heading('Hồ sơ Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026');
    await route('/dat-lai-mat-khau');await heading('Đặt mật khẩu mới.');await fill(/^Mật khẩu/,'Another-Local-QA-123');await fill('Nhập lại mật khẩu','Another-Local-QA-123');await user.click(screen.getByRole('button',{name:/Lưu mật khẩu mới/}));await screen.findByText('Đã cập nhật mật khẩu và đăng xuất các phiên. Bạn có thể đăng nhập lại.');
    await login('signup@local.invalid','','Another-Local-QA-123');await heading('Hồ sơ câu lạc bộ');await logout();
-   const originalNow=Date.now;Date.now=()=>originalNow()+61000;
-   try{await route('/quen-mat-khau');await heading('Tìm lại kết nối.');window.dispatchEvent(new Event('svnckh:email-cooldown'));await fill('Email cá nhân','signup@local.invalid');await user.click(screen.getByRole('button',{name:/Gửi hướng dẫn/}));await screen.findByRole('heading',{name:'Kiểm tra hộp thư của bạn'});assert.ok(qa.authMail.some(m=>m.type==='recover'&&m.email==='signup@local.invalid'));}finally{Date.now=originalNow;}
+   Date.now=()=>originalNow()+122000;
+   await route('/quen-mat-khau');await heading('Tìm lại kết nối.');window.dispatchEvent(new Event('svnckh:email-cooldown'));await fill('Email cá nhân','signup@local.invalid');await user.click(screen.getByRole('button',{name:/Gửi hướng dẫn/}));await screen.findByRole('heading',{name:'Kiểm tra hộp thư của bạn'});assert.ok(qa.authMail.some(m=>m.type==='recover'&&m.email==='signup@local.invalid'));
+   } finally {Date.now=originalNow;}
   });
  }finally{
   cleanup();await database().auth.stopAutoRefresh();await server.close();await qa.close();globalThis.fetch=originalFetch;dom.window.close();
