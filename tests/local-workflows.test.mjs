@@ -63,6 +63,21 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await route('/duong-dan-khong-ton-tai');await heading('Không tìm thấy trang');
    await route('/dien-dan/2026/ho-so');await heading('Chào mừng trở lại.');assert.match(location.hash,/next=forum/);
   });
+  await scenario('auth confirmation: expired-link recovery resends from login without confirming or signing in',async()=>{
+   await route('/dang-nhap?next=forum');await heading('Chào mừng trở lại.');
+   await user.click(screen.getByRole('button',{name:'Gửi lại email xác minh'}));await screen.findByText(/Nhập địa chỉ email hợp lệ/);
+   const address='needs-confirmation@local.invalid';
+   const signup=await database().auth.signUp({email:address,password:TEST_PASSWORD});assert.equal(signup.error,null);
+   await fill('Email cá nhân',address);await fill(/^Mật khẩu/,TEST_PASSWORD);await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));
+   await screen.findByText('Bạn cần xác minh email trước khi đăng nhập.');
+   const before=qa.authMail.length;await user.click(screen.getByRole('button',{name:'Gửi lại email xác minh'}));
+   await screen.findByText(/Nếu địa chỉ này còn cần xác minh/);
+   assert.equal(qa.authMail.length,before+1);assert.deepEqual(qa.authMail.at(-1),{type:'resend',email:address});
+   assert.ok(screen.getByRole('button',{name:/Gửi lại email xác minh sau/}).disabled);
+   assert.equal((await database().auth.getSession()).data.session,null);assert.equal(qa.users.get(address).verified,false);
+   assert.ok(screen.getByLabelText(/^Mật khẩu/).value,'resend does not erase the login form');
+   assert.match(location.hash,/next=forum/);
+  });
   await scenario('auth: invalid password, valid login, return destination and admin protection',async()=>{
    await fill('Email cá nhân','owner@local.invalid');await fill(/^Mật khẩu/,'wrong-password');await user.click(screen.getByRole('button',{name:/^Đăng nhập/}));
    await screen.findByText('Email hoặc mật khẩu không đúng.');

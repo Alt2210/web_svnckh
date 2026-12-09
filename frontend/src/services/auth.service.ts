@@ -25,7 +25,7 @@ async function runAuthInitialization() {
   if (supabase && callback.hasCallback) {
     const { data: listener } = supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') passwordSetup = true; });
     try {
-      if (callback.hasError) throw new Error('expired_callback');
+      if (callback.hasError) throw new Error(callback.errorCode === 'otp_expired' ? 'expired_callback' : 'rejected_callback');
       if (callback.code) {
         const result = await supabase.auth.exchangeCodeForSession(callback.code, callback.flowId ? { flowId: callback.flowId } : undefined);
         if (result.error) throw result.error;
@@ -37,8 +37,10 @@ async function runAuthInitialization() {
         if (result.error) throw result.error;
         passwordSetup = ['recovery', 'invite'].includes(callback.type);
       } else throw new Error('incomplete_callback');
-    } catch {
-      callbackError = 'Liên kết xác thực không còn hợp lệ hoặc được mở trên trình duyệt khác. Vui lòng đăng nhập bằng mật khẩu, hoặc yêu cầu một liên kết mới và mở trên cùng trình duyệt.';
+    } catch (error) {
+      callbackError = error instanceof Error && error.message === 'expired_callback'
+        ? 'Liên kết đã hết hạn hoặc đã được sử dụng. Nếu chưa xác minh email, nhập email và chọn “Gửi lại email xác minh”. Nếu đang đặt lại mật khẩu, chọn “Quên mật khẩu?”. Nếu đã xác minh, hãy đăng nhập bằng mật khẩu.'
+        : 'Không hoàn tất được phiên đăng nhập từ liên kết này. Nếu email đã được xác minh, hãy đăng nhập bằng mật khẩu. Nếu chưa xác minh, nhập email và chọn “Gửi lại email xác minh”, rồi mở thư mới nhất trên trình duyệt vừa yêu cầu. Với liên kết khôi phục, hãy chọn “Quên mật khẩu?”.';
     } finally { listener.subscription.unsubscribe(); }
   }
   if (!supabase) return { session: null, callbackError, passwordSetup: false };

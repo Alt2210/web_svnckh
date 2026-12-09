@@ -8,7 +8,7 @@ export function inspectAuthCallback(address: string) {
   const fragment = new URLSearchParams(hashQuery);
   const value = (key: string) => url.searchParams.get(key) || fragment.get(key) || '';
   const hasCallback = ['code', 'access_token', 'refresh_token', 'error', 'error_code', 'error_description'].some((key) => Boolean(value(key)));
-  const result = { hasCallback, code: value('code'), accessToken: value('access_token'), refreshToken: value('refresh_token'), type: value('type'), flowId: value('sb_flow_id') || value('flow_id'), hasError: Boolean(value('error') || value('error_code') || value('error_description')), cleanUrl: url.toString() };
+  const result = { hasCallback, code: value('code'), accessToken: value('access_token'), refreshToken: value('refresh_token'), type: value('type'), flowId: value('sb_flow_id') || value('flow_id'), errorCode: value('error_code'), hasError: Boolean(value('error') || value('error_code') || value('error_description')), cleanUrl: url.toString() };
   if (hasCallback) {
     authKeys.forEach((key) => { url.searchParams.delete(key); fragment.delete(key); });
     const route = routeHash ? rawHash.split('?')[0] : '/';

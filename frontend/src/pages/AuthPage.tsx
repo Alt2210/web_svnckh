@@ -66,11 +66,16 @@ export default function AuthPage({ mode }: { mode: Mode }) {
 
   async function resend() {
     if (inFlight.current || cooldown > 0) return;
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Nhập địa chỉ email hợp lệ ở ô Email cá nhân trước khi yêu cầu gửi lại.');
+      return;
+    }
     inFlight.current = true; setBusy(true); setError(''); setMessage('');
     try {
       if (mode === 'forgot') await requestPasswordReset(email.trim());
       else await resendConfirmation(email.trim());
-      setMessage('Đã yêu cầu gửi lại hướng dẫn. Vui lòng kiểm tra hộp thư và thư mục thư rác.');
+      auth.dismissCallbackError();
+      setMessage(mode === 'forgot' ? 'Đã yêu cầu gửi lại hướng dẫn đặt mật khẩu. Hãy mở thư mới nhất trong hộp thư hoặc thư rác.' : 'Nếu địa chỉ này còn cần xác minh, hệ thống sẽ gửi liên kết mới. Hãy mở thư mới nhất trong hộp thư hoặc thư rác; liên kết cũ có thể đã hết hạn hoặc đã được sử dụng. Nếu đã xác minh thành công, bạn có thể đăng nhập bằng mật khẩu.');
     } catch (err) { setError(readableError(err)); } finally { setBusy(false); inFlight.current = false; }
   }
 
@@ -88,6 +93,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         <button className="p-btn" disabled={!isConfigured || busy || (emailAction && cooldown > 0) || (mode === 'reset' && !auth.session)}>{busy ? 'Đang xử lý…' : emailAction && cooldown > 0 ? `Vui lòng chờ ${cooldown}s` : button}<ArrowUpRight size={18} /></button>
       </fieldset></form>}
       {mode === 'login' && <div className="auth-links"><a href="#/quen-mat-khau">Quên mật khẩu?</a><a href={nextDestination ? `#/dang-ky?next=${nextParam}` : '#/dang-ky'}>Tạo tài khoản</a></div>}
+      {mode === 'login' && <section className="auth-confirmation-help"><p>Chưa xác minh email hoặc liên kết đã hết hạn? Nhập email ở trên rồi yêu cầu liên kết mới.</p><button type="button" className="text-button" disabled={!isConfigured || busy || cooldown > 0} onClick={() => { void resend(); }}>{cooldown > 0 ? `Gửi lại email xác minh sau ${cooldown}s` : 'Gửi lại email xác minh'}</button></section>}
       {['register', 'forgot', 'reset'].includes(mode) && <p className="auth-switch">Đã có tài khoản? <a href={nextDestination ? `#/dang-nhap?next=${nextParam}` : '#/dang-nhap'}>Đăng nhập</a></p>}
     </div></main>
   </div>;

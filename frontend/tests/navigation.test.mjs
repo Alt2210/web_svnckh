@@ -14,6 +14,8 @@ test('legacy tokens, errors, and recovery parameters never remain on the clean U
   assert.equal(parsed.cleanUrl, 'http://localhost:5173/#/');
   const failed = inspectAuthCallback('http://localhost:5173/?error=access_denied&error_description=expired#/dang-nhap');
   assert.equal(failed.hasError, true); assert.equal(failed.cleanUrl, 'http://localhost:5173/#/dang-nhap');
+  const expired = inspectAuthCallback('https://site.test/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+  assert.equal(expired.errorCode, 'otp_expired'); assert.equal(expired.cleanUrl, 'https://site.test/#/');
 });
 test('callback parameters inside route fragments are removed without changing the route', () => {
   const parsed = inspectAuthCallback('https://site.test/web_svnckh/#/dat-lai-mat-khau?code=abc&sb_flow_id=flow&from=email');

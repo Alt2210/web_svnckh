@@ -298,3 +298,11 @@ git diff --check
 - Trạng thái hiện tại: dùng nút Ghim/Bỏ ghim sẵn có trong Admin → Sự kiện, độc lập với carousel; tự ẩn tại `ends_at` ngay khi trang còn mở, hoặc khi dữ liệu sự kiện đã hủy/đã kết thúc được tải lại. Khi trở lại tab, trang lấy lại cấu hình. Dùng chung một lần tải dữ liệu cho banner và nội dung trang chủ. Không thay đổi dữ liệu hay schema.
 - Kiểm tra: selector loại sự kiện nháp, riêng tư, bỏ ghim, hủy, đã kết thúc và thời gian lỗi; kiểm tra đúng mốc kết thúc và chuyển sự kiện tiếp theo; test giao diện tự ẩn không cần tải lại và cập nhật nội dung theo sự kiện.
 - Cần test tiếp trên web thật: Ghim/Bỏ ghim, sửa thông tin sự kiện, kiểm tra banner tự ẩn theo giờ kết thúc. Không cần tạo tính năng mới.
+# Cập nhật 09/12/2026 — khôi phục xác minh email hết hạn
+
+- Goal: người dùng mở link cũ/hết hạn có thể nhận link xác minh mới từ màn hình đăng nhập.
+- Missions: thêm Gửi lại email xác minh tại đăng nhập; kiểm tra email đầu vào; dùng lại giới hạn 60 giây/chống gửi đồng thời; giải thích lỗi link hết hạn/đã sử dụng, hướng dẫn phân biệt xác minh với quên mật khẩu.
+- Các file liên quan: `AuthPage.tsx`, `auth.service.ts`, `lib/auth-callback.ts`, `styles/portal.css`, `frontend/tests/navigation.test.mjs`, `tests/local-workflows.test.mjs`.
+- Trạng thái: log xác minh ngày 09/12 có lỗi link hết hạn; tài khoản được báo đã xác minh qua `/verify` lúc 15:33. Không tự xác minh tài khoản, không đổi mật khẩu hoặc tăng hạn dùng token (đang 1 giờ). Link cũ đã dùng không dùng lại được.
+- Kiểm tra: local UI phải gửi đúng yêu cầu resend, giữ form/đích đến, không tạo phiên hay tự xác minh, khóa gửi lặp trong thời gian chờ; callback xóa lỗi/token khỏi URL.
+- Cần test tiếp: người dùng đăng nhập lại sau xác minh; thử đường gửi lại từ màn hình đăng nhập bằng hộp thư thử được phép sử dụng. Không cần tạo tính năng mới.

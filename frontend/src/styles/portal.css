@@ -164,3 +164,5 @@
 .admin-portal .highlights-editor>p{margin:0 0 16px}
 .admin-portal .highlights-editor fieldset{margin-top:16px}
 .admin-portal .highlights-editor ol{margin:0 0 16px}
+.auth-confirmation-help { margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f1; }
+.auth-confirmation-help p { margin: 0 0 10px; color: #637b9a; font-size: 13px; line-height: 1.8; }
