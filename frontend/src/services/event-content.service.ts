@@ -66,7 +66,13 @@ export const setFeatured=(type:'news'|'event',id:string)=>callRpc('set_featured_
 export const setEventPromotion=(id:string,pinned:boolean,featured:boolean)=>callRpc('set_event_promotion',{p_event:id,p_pinned:pinned,p_featured:featured});
 export const saveEventForm=(event:string,enabled:boolean,fields:FormField[],opensAt:string|null,closesAt:string|null)=>callRpc('save_event_form',{p_event:event,p_enabled:enabled,p_fields:fields,p_opens_at:opensAt,p_closes_at:closesAt});
 export const submitForumApplication=(event:string,answers:Record<string,unknown>)=>callRpc<{code:string;status:string}>('register_event_with_answers',{p_event:event,p_answers:answers});
-export async function listForumSubmissions(event:string){const {data,error}=await database().from('event_submissions').select('*').eq('event_id',event).order('submitted_at');if(error)throw error;return data as ForumSubmission[];}
+export async function listForumSubmissions(event:string){
+ const rows:ForumSubmission[]=[];
+ for(let offset=0;;offset+=200){
+  const {data,error}=await database().from('event_submissions').select('*').eq('event_id',event).order('submitted_at').order('id').range(offset,offset+199);
+  if(error)throw error;rows.push(...(data||[]) as ForumSubmission[]);if(!data||data.length<200)return rows;
+ }
+}
 
 export async function uploadPublicContent(file:File) {
   if(!file.size||file.size>25*1024*1024||!['image/jpeg','image/png','image/webp','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation'].includes(file.type))throw new Error('Chọn ảnh JPG/PNG/WebP hoặc tài liệu PDF/Word/PowerPoint, tối đa 25 MB.');

@@ -18,7 +18,7 @@ test('review weights and the strict third-review threshold match the rules',()=>
  assert.equal(needsThirdReview([{total:4.1},{total:3},{total:4}]),false);
 });
 test('post-login destinations use an internal allowlist',()=>{
- assert.equal(destinationFor('forum'),'/dien-dan/2026/ho-so');assert.equal(destinationFor('clb'),'/clb');
+ assert.equal(destinationFor('forum'),'/su-kien/dang-ky/8fb3dd9a-923e-4ec9-852e-a4255843614c');assert.equal(destinationFor('clb'),'/clb');
  for(const path of ['https://bad.test','//bad.test','/admin',null])assert.equal(destinationFor(path),null);
 });
 test('disabled browser storage does not break login destination handling',()=>{

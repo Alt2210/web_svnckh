@@ -1,10 +1,11 @@
-export type PreviewKind='docx'|'pdf'|'image'|'text'|'unsupported';
+export type PreviewKind='docx'|'pdf'|'image'|'text'|'spreadsheet'|'unsupported';
 export function previewKind(name:string):PreviewKind {
  const ext=name.split(/[?#]/)[0].split('.').pop()?.toLowerCase();
  if(ext==='docx')return 'docx';
  if(ext==='pdf')return 'pdf';
+ if(['xlsx','xls','xlsm','xlsb','ods'].includes(ext||''))return 'spreadsheet';
  if(['jpg','jpeg','png','webp','gif','bmp'].includes(ext||''))return 'image';
- if(['txt','md','csv','log'].includes(ext||''))return 'text';
+ if(['txt','md','csv','log','json','xml','yaml','yml'].includes(ext||''))return 'text';
  return 'unsupported';
 }
 export function decodePreviewText(bytes:ArrayBuffer):string{

@@ -6,11 +6,15 @@ import { Notice, EmptyState, PortalLayout } from '../components/PortalLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { loadOrganizerEvents } from '../services/events.service';
-import { listForumSubmissions, privateForumUrl, type ForumSubmission, type FormField } from '../services/event-content.service';
+import { type ForumSubmission, type FormField } from '../services/event-content.service';
 import { buildZip, saveBlob, type ZipEntry } from '../lib/zip';
 import { downloadCsv } from '../lib/csv';
 import { readableError } from '../lib/errors';
 import { dateLabel } from '../types/domain';
+import {SubmissionFormReview} from '../components/SubmissionFormReview';
+import {fieldsFor,safeSegment} from '../lib/submission-review';
+import {administrativePackage} from '../lib/submission-package';
+import {loadForumIntake,resolveIntakeFile} from '../services/forum-intake.service';
 
 type FileValue = { path: string; name: string; size?: number; type?: string };
 type MemberValue = Record<string, unknown>;
@@ -35,7 +39,7 @@ function csvRows(submissions: ForumSubmission[], fields: FormField[]) {
  return [['Mã đăng ký','Mã tài khoản','Ngày nộp',...definitions.map(f=>f.label)],...submissions.map(sub=>[sub.anonymous_code,sub.user_id,dateLabel(sub.submitted_at),...definitions.map(f=>format(sub.answers[f.id]))])];
 }
 async function addPrivateFile(entries: ZipEntry[], file: FileValue, zipPath: string) {
-  const response = await fetch(await privateForumUrl(file.path));
+  const response = await fetch(await resolveIntakeFile(file.path));
   if (!response.ok) throw new Error(`Không tải được tệp ${file.name || file.path}`);
   entries.push({ name: zipPath, data: new Uint8Array(await response.arrayBuffer()) });
 }
@@ -48,11 +52,13 @@ export default function EventSubmissionsPage({eventId}:{eventId?:string}) {
   const requested = new URLSearchParams(window.location.hash.split('?')[1] || '').get('event');
   const [selected, setSelected] = useState(requested || '');
   const event = forumEvents.find(item => item.id === selected) || forumEvents[0];
-  const query = useAsyncData(() => event ? listForumSubmissions(event.id) : Promise.resolve([]), event?.id || 'none');
+  const query = useAsyncData(() => event ? loadForumIntake(event) : Promise.resolve([]), event?.id || 'none');
   const fields = event?.form_schema || [];
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const table = useMemo(() => query.data || [], [query.data]);
   const mapping = useMemo(() => csvRows(table, fields), [table, fields]);
+  const [opened,setOpened]=useState<string|null>(null),[showFiles,setShowFiles]=useState(true);
+  const active=table.find(sub=>sub.id===opened);
 
   function exportMapping() {
     if (event) downloadCsv(`anh-xa-ma-an-danh-${event.id}.csv`, mapping);
@@ -62,36 +68,20 @@ export default function EventSubmissionsPage({eventId}:{eventId?:string}) {
     setBusy(true); setError('');
     try {
       const entries: ZipEntry[] = [];
-      for (const submission of table) {
-        const submissionFields=submission.form_snapshot?.length?submission.form_snapshot:fields;
-        const personalFieldIds = new Set(submissionFields.filter(field => field.type === 'team_members').map(field => field.id));
-        const fileFields = submissionFields.filter(field => field.type === 'file' && (!anonymousOnly || field.anonymous));
-        let anonymousFileIndex = 0;
-        for (const field of fileFields) {
-          const file = filesFrom(submission.answers[field.id])[0];
-          if (!file) continue;
-          if (anonymousOnly) {
-            anonymousFileIndex += 1;
-            await addPrivateFile(entries, file, `${submission.anonymous_code}/${submission.anonymous_code}-tai-lieu-phan-bien-${anonymousFileIndex}.${extension(file.name || field.id)}`);
-          } else {
-            await addPrivateFile(entries, file, `${submission.anonymous_code}/tep/${field.id.replace(/[^a-zA-Z0-9_-]/g,'_')}.${extension(file.name || field.id)}`);
-          }
-        }
-        if (anonymousOnly) continue;
-        for (const fieldId of personalFieldIds) {
-          const members = Array.isArray(submission.answers[fieldId]) ? submission.answers[fieldId] as MemberValue[] : [];
-          for (let index = 0; index < members.length; index += 1) {
-            for (const attachment of ['portrait', 'student_card']) {
-              const file = filesFrom(members[index][attachment])[0];
-              if (file) await addPrivateFile(entries, file, `${submission.anonymous_code}/hanh-chinh/thanh-vien-${index + 1}-${attachment}.${extension(file.name || attachment)}`);
-            }
-          }
-        }
-        const safeAnswers = { ...submission.answers };
-        for (const fieldId of personalFieldIds) delete safeAnswers[fieldId];
-        entries.push({ name: `${submission.anonymous_code}/hanh-chinh/thong-tin-ho-so.json`, data: new TextEncoder().encode(JSON.stringify({ anonymous_code: submission.anonymous_code, user_id: submission.user_id, answers: safeAnswers }, null, 2)) });
+      if(!anonymousOnly){
+        const pack=administrativePackage(table,fields);entries.push(...pack.entries);
+        for(const item of pack.files)await addPrivateFile(entries,item.file,item.name);
+        if(!table.length)throw new Error('Chưa có hồ sơ để xuất.');
+        saveBlob(buildZip(entries),`ho-so-hanh-chinh-${event.id}.zip`);return;
       }
-      if (!anonymousOnly) entries.push({ name: 'anh-xa-ma-an-danh.csv', data: new TextEncoder().encode('\ufeff' + mapping.map(row => row.map(value => `"${String(value ?? '').replaceAll('"', '""')}"`).join(',')).join('\r\n')) });
+      for (const submission of table) {
+        const definitions=fieldsFor(submission,fields).filter(field=>field.type==='file'&&field.anonymous);
+        let index=0;
+        for(const field of definitions)for(const file of filesFrom(submission.answers[field.id])){
+          index++;
+          await addPrivateFile(entries,file,`${safeSegment(submission.anonymous_code)}/${safeSegment(submission.anonymous_code)}-tai-lieu-phan-bien-${index}.${extension(file.name||field.id)}`);
+        }
+      }
       if (!entries.length) throw new Error(anonymousOnly ? 'Chưa có tệp được đánh dấu ẩn danh để xuất.' : 'Chưa có hồ sơ để xuất.');
       saveBlob(buildZip(entries), anonymousOnly ? `phan-bien-an-danh-${event.id}.zip` : `ho-so-hanh-chinh-${event.id}.zip`);
     } catch (err) { setError(readableError(err)); } finally { setBusy(false); }
@@ -103,8 +93,12 @@ export default function EventSubmissionsPage({eventId}:{eventId?:string}) {
     {eventsQuery.error && <Notice tone="error">{eventsQuery.error}</Notice>}{error && <Notice tone="error">{error}</Notice>}
     {!eventId&&forumEvents.length > 0 && <label className="forum-admin-select">Chọn sự kiện<select value={event?.id || ''} onChange={e => setSelected(e.target.value)}>{forumEvents.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>}
     {isForum&&<Notice>ZIP phản biện chỉ chứa tài liệu được đánh dấu ẩn danh, tên tệp gắn mã hồ sơ. BTC kiểm tra cả nội dung và metadata PDF trước khi gửi chuyên gia; bảng ánh xạ và tệp hành chính giữ riêng.</Notice>}
+    {query.error&&<Notice tone="error">{query.error}</Notice>}
+    {active?<section className="submission-detail"><div className="p-card"><button type="button" className="text-button" onClick={()=>setOpened(null)}>← Danh sách hồ sơ</button><h2>{active.anonymous_code} · {titleFor(active,fieldsFor(active,fields))||'Đăng ký tham gia'}</h2><p>Nộp lúc {dateLabel(active.submitted_at)} · {active.status==='waitlisted'?'Danh sách chờ':active.status==='registered'?'Đã đăng ký':active.status}</p><p>{active.form_snapshot?.length?'Bản xem chỉ đọc theo câu hỏi tại thời điểm nộp; việc xem không thay đổi câu trả lời.':'Hồ sơ cũ chưa có bản chụp câu hỏi; đang dùng nhãn câu hỏi hiện tại. Câu trả lời gốc vẫn giữ nguyên.'}</p><label className="p-checkbox"><input type="checkbox" checked={showFiles} onChange={e=>setShowFiles(e.target.checked)}/>Hiển thị toàn bộ tệp đính kèm trong hồ sơ</label></div><SubmissionFormReview key={active.id} fields={fieldsFor(active,fields)} answers={active.answers} resolveUrl={resolveIntakeFile} showFiles={showFiles}/></section>:<>
     {event && <><div className="page-actions"><div><strong>{table.length} hồ sơ</strong><p>Thông tin người nộp và tệp cá nhân chỉ hiển thị trong khu vực admin.</p></div><button className="p-btn secondary" disabled={!table.length || busy} onClick={exportMapping}><Download size={16} /> Xuất bảng ánh xạ CSV</button><button className="p-btn" disabled={!table.length || busy} onClick={() => { void buildPackage(true); }}><Download size={16} /> ZIP phản biện ẩn danh</button><button className="p-btn secondary" disabled={!table.length || busy} onClick={() => { void buildPackage(false); }}><Download size={16} /> ZIP hồ sơ hành chính</button></div>
-      {query.loading ? <Notice>Đang tải hồ sơ…</Notice> : table.length ? <div className="p-table-wrap"><table className="p-table"><thead><tr><th>Mã / người đăng ký</th><th>Nhóm</th><th>Ngày nộp</th><th>Hồ sơ</th></tr></thead><tbody>{table.map(submission => <tr key={submission.id}><td><strong>{submission.anonymous_code}</strong><small>{titleFor(submission, fields) || String(submission.answers.full_name||'Đăng ký tham gia')}</small></td><td>{membersFor(submission, fields).map(member => String(member.name || '')).filter(Boolean).join(', ') || '—'}</td><td>{dateLabel(submission.submitted_at)}</td><td><details><summary>Xem câu trả lời</summary><pre className="submission-answer">{JSON.stringify(submission.answers, null, 2)}</pre></details></td></tr>)}</tbody></table></div> : !query.error && <EmptyState title="Chưa có hồ sơ" description="Hồ sơ sẽ hiển thị tại đây sau khi người tham gia nộp biểu mẫu." />}</>}
+      <p>ZIP hành chính: giải nén rồi mở <strong>BAT-DAU.html</strong>. Mỗi hồ sơ có bản đọc đầy đủ, thư mục thành viên và tài liệu mang tên gốc.</p>
+      {query.loading ? <Notice>Đang tải hồ sơ…</Notice> : table.length ? <div className="p-table-wrap"><table className="p-table"><thead><tr><th>Mã / người đăng ký</th><th>Nhóm</th><th>Ngày nộp</th><th>Hồ sơ</th></tr></thead><tbody>{table.map(submission => <tr key={submission.id}><td><button className="text-button" onClick={()=>setOpened(submission.id)}><strong>{submission.anonymous_code}</strong></button><small>{titleFor(submission, fieldsFor(submission,fields)) || String(submission.answers.full_name||'Đăng ký tham gia')}</small></td><td>{membersFor(submission, fieldsFor(submission,fields)).map(member => String(member.name || '')).filter(Boolean).join(', ') || '—'}</td><td>{dateLabel(submission.submitted_at)}</td><td><button type="button" className="text-button" onClick={()=>setOpened(submission.id)}>Xem hồ sơ</button></td></tr>)}</tbody></table></div> : !query.error && <EmptyState title="Chưa có hồ sơ" description="Hồ sơ sẽ hiển thị tại đây sau khi người tham gia nộp biểu mẫu." />}</>}
     {!eventsQuery.loading && !forumEvents.length && <EmptyState title="Chưa có form đăng ký" description="Tạo sự kiện, thêm câu hỏi hoặc dùng mẫu đăng ký tham gia rồi mở form." action={<a className="p-btn" href="#/quan-ly-hoat-dong/tao">Tạo sự kiện</a>} />}
+    </>}
   </PortalLayout>;
 }

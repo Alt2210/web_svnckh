@@ -1,5 +1,5 @@
 export const FORUM_PATH = '/su-kien/dien-dan-svnckh-2026';
-export const FORUM_FORM = '/dien-dan/2026/ho-so';
+export const FORUM_FORM = '/su-kien/dang-ky/8fb3dd9a-923e-4ec9-852e-a4255843614c';
 export const FORUM_CLOSE = '2026-12-11T00:00:00+07:00';
 // Kế hoạch II.1–3 và Thể lệ Điều 1–5. Giờ Gala kết thúc chưa được tài liệu ấn định.
 export const FORUM_TITLE = 'Diễn đàn “Sinh viên nghiên cứu khoa học” năm 2026';

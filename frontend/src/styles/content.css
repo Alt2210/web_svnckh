@@ -123,3 +123,25 @@
 .word-document-viewport:focus-visible{outline:2px solid #1689e3;outline-offset:-2px}
 .event-cover-uploaded img,.featured-event-slide .event-cover-uploaded img { object-fit: contain; }
 .event-cover-uploaded::after { display: none; }
+.submission-detail { margin-top: 24px; }
+.submission-form-review { margin-top: 24px; }
+.submission-question { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; font-size: 16px; line-height: 1.6; }
+.submission-question>b { color: #a62c2c; }
+.submission-label { display: block; margin: 0 0 8px; color: #52657c; font-size: 13px; }
+.submission-value { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 18px; padding: 12px 14px; background: #f8fafc; border: 1px solid #dce4ee; border-radius: 6px; color: #17263e; line-height: 1.8; }
+.submission-form-review .form-grid { align-items: start; }
+.submission-form-review .form-grid>div:has(.private-attachment) { grid-column: 1/-1; }
+.submission-form-review .forum-consent input:disabled { opacity: 1; }
+.private-attachment { min-width: 0; margin: 12px 0 24px; border: 1px solid #dce4ee; border-radius: 6px; overflow: hidden; background: white; }
+.private-attachment-heading { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #dce4ee; }
+.private-attachment-heading strong { flex: 1; overflow-wrap: anywhere; font-size: 13px; }
+.private-attachment>p { padding: 12px 16px; }
+.private-attachment .document-preview { margin: 0; border: 0; }
+.spreadsheet-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 12px 16px; font-size: 12px; }
+.spreadsheet-controls label { display: flex; align-items: center; gap: 10px; }
+.spreadsheet-controls select { width: auto; padding: 8px 12px; max-width: 300px; }
+.spreadsheet-scroll { overflow: auto; max-height: 65svh; }
+.spreadsheet-scroll table { border-collapse: collapse; min-width: 100%; font-size: 13px; }
+.spreadsheet-scroll td,.spreadsheet-scroll th { border: 1px solid #dce4ee; padding: 9px 12px; min-width: 100px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 500px; text-align: left; }
+.spreadsheet-scroll th { position: sticky; left: 0; min-width: 45px; background: #f1f5fa; }
+@media(max-width:700px) { .submission-form-review .form-grid { grid-template-columns: 1fr; }.submission-question { font-size: 14px; }.private-attachment-heading strong { flex-basis: 100%; } }

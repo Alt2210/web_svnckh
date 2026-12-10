@@ -306,3 +306,39 @@ git diff --check
 - Trạng thái: log xác minh ngày 09/12 có lỗi link hết hạn; tài khoản được báo đã xác minh qua `/verify` lúc 15:33. Không tự xác minh tài khoản, không đổi mật khẩu hoặc tăng hạn dùng token (đang 1 giờ). Link cũ đã dùng không dùng lại được.
 - Kiểm tra: local UI phải gửi đúng yêu cầu resend, giữ form/đích đến, không tạo phiên hay tự xác minh, khóa gửi lặp trong thời gian chờ; callback xóa lỗi/token khỏi URL.
 - Cần test tiếp: người dùng đăng nhập lại sau xác minh; thử đường gửi lại từ màn hình đăng nhập bằng hộp thư thử được phép sử dụng. Không cần tạo tính năng mới.
+# Local QA 10/12/2026 — xem hồ sơ Admin và ZIP
+
+- Goal: xem đầy đủ câu trả lời theo biểu mẫu đã nộp và tệp trong một trang; ZIP hành chính dễ tra cứu.
+- Missions: form chỉ đọc theo snapshot, preview tệp riêng tư ngay trong hồ sơ, Excel nhiều sheet/phân trang, ZIP có trang bắt đầu và bản hồ sơ HTML, mẫu QA để thử nhanh.
+- Các file liên quan: `SubmissionFormReview`, `PrivateAttachment`, `ClubSubmittedForm`, `LegacyForumReview`, `DocumentPreview`; các trang Admin hồ sơ; `lib/submission-review.ts`, `lib/submission-package.ts`; `scripts/dev-qa.mjs`, `scripts/seed-admin-review-qa.mjs`; kiểm thử và `docs/ADMIN_SUBMISSION_REVIEW_QA.md`.
+- Trạng thái: chỉ thay đổi working tree local. Chưa commit/push. Không chạy migration hoặc truy cập dữ liệu thật cho yêu cầu này. QA dùng dữ liệu giả trong bộ nhớ, chỉ bind 127.0.0.1.
+- Lỗi/giới hạn: định dạng đặc thù/DOC cũ/tệp có mật khẩu chưa có bộ chuyển đổi, ghi rõ trong hướng dẫn. Xem Excel là giá trị đã lưu, không chạy macro. Chưa xác nhận trực quan do công cụ chụp bị xét duyệt tự động từ chối khi Chrome ở YouTube ngoài phạm vi.
+- Cần làm tiếp: người dùng test theo checklist trong tài liệu QA; kiểm tra bố cục desktop/mobile, nhiều trang/sheet, file lỗi, quyền xem, file ZIP sau giải nén. Không yêu cầu thêm tính năng mới.
+
+## Local QA — thống nhất đầu mối hồ sơ Diễn đàn
+
+- Goal: bỏ điều hướng trùng lặp, dùng Đăng ký làm đầu vào; tổng hợp đủ hồ sơ đã nộp.
+- Missions: bỏ tab/liên kết quản trị riêng của luồng cũ; tổng hợp hai nguồn chỉ đọc, giữ nguyên hồ sơ và tệp gốc, không gom theo tài khoản hoặc tính bản nháp.
+- Các file liên quan: `EventWorkspaceNav.tsx`, `EventManagementPage.tsx`, `EventSubmissionsPage.tsx`, `ForumInfoPage.tsx`, `lib/forum.ts`, `services/forum-intake.service.ts`, `tests/forum-intake.test.mjs`.
+- Trạng thái: chỉ local QA, chưa commit/push và không migration. Kiểm thử tổng hợp hai nguồn, tệp cũ, bảo toàn dữ liệu và RLS đã đạt.
+- Lỗi/giới hạn: đường dẫn lịch sử vẫn giữ để truy cập/xử lý hồ sơ cũ; không còn liên kết riêng trên menu quản trị sự kiện.
+- Cần làm tiếp: test danh sách đủ 3 hồ sơ mẫu sau khi khởi động lại QA, mở tệp cũ, xuất ZIP/CSV và kiểm tra điều hướng Đăng ký. Chỉ kiểm tra các phần đã có.
+
+## Local QA — bản sao dữ liệu thật 10/12/2026
+
+- Goal: kiểm thử giao diện quản trị bằng dữ liệu hiện có, giữ nguyên nguồn thật.
+- Missions: xuất chỉ đọc dữ liệu nghiệp vụ và tệp sang thư mục dự phòng ngoài Git; nạp bản sao vào PGlite/Storage local qua `--snapshot`; giữ riêng tài khoản QA và thông tin đăng nhập thật.
+- Các file liên quan: `scripts/load-private-qa-snapshot.mjs`, `scripts/dev-qa.mjs`, `docs/ADMIN_SUBMISSION_REVIEW_QA.md`; bản sao và công cụ xuất/đối chiếu ở `.local-backups` ngoài repository.
+- Trạng thái: QA local dùng bản sao, 6 hồ sơ đã nộp trong danh sách tổng hợp; 3 bản nháp cũ giữ riêng. Đã kiểm tra số dòng, 40 checksum tệp, câu trả lời gốc và RLS bằng service thực tế. Không ghi database thật, không commit/push.
+- Lỗi/giới hạn: bản sao tại một thời điểm, không đồng bộ trực tiếp. Auth và gửi email vẫn mô phỏng; mật khẩu/phiên đăng nhập/quyền quản trị thật không được sao chép. Thay đổi thử chỉ tồn tại trong bộ nhớ của phiên QA.
+- Cần làm tiếp: test mở hồ sơ/tệp, kiểm tra ZIP/CSV đủ 6 hồ sơ và thao tác xét duyệt trên bản sao; khởi động lại để phục hồi dữ liệu QA ban đầu. Không bổ sung tính năng mới.
+
+## Kiểm thử bản chuẩn bị phát hành 00:00 ngày 11/12/2026 (giờ Việt Nam)
+
+- Goal: phát hành các sửa đổi giao diện và tổng hợp hồ sơ lên `main` theo xác nhận của người dùng; không đưa bản sao dữ liệu thật lên Git.
+- Missions: bỏ liên kết hồ sơ cũ còn sót trên chi tiết sự kiện; giữ một đầu vào Đăng ký; phân trang đầy đủ nguồn hồ sơ mới và cũ, báo lỗi khi một nguồn tải thất bại; kiểm tra bản triển khai.
+- Các file liên quan: các thành phần/trang/service đã liệt kê ở trên; thêm `EventsPage.tsx`, `services/event-content.service.ts`, `frontend/tests/forum.test.mjs`.
+- Trạng thái kiểm thử: `npm test` đạt 82/82 (34 kiểm thử cấp repository, 14 frontend, 34 backend); `npm run build:pages` đạt, bao gồm TypeScript. Kiểm thử giới hạn dùng 1.209 hồ sơ qua nhiều trang và lỗi nguồn sau khi hết lượt retry. Đối chiếu bản sao thật: 6 hồ sơ đã nộp, 40 checksum tệp, câu trả lời gốc không đổi và RLS chặn tài khoản khác.
+- Phát hành: người dùng đã chọn `main`, mốc 00:00 ngày 11/12/2026 +07:00. Chuẩn bị một commit cố định; tác vụ Windows chỉ đẩy commit đó, không force push, dừng nếu `origin/main` đã thay đổi. Thông tin lịch và kết quả được lưu riêng trong `.local-backups` ngoài repository. Máy cần hoạt động và có mạng; lịch không đồng nghĩa đã triển khai thành công.
+- Lỗi/giới hạn: chưa có bằng chứng kiểm tra trực quan bằng Chrome cho bản này; UI được kiểm thử qua React/JSDOM. Định dạng chưa hỗ trợ và giới hạn 25 MB giữ như tài liệu QA. Không gửi email thật khi kiểm thử; SMTP chấp nhận thư không chứng minh Gmail đã đưa vào Inbox. Không cam kết bao phủ mọi tổ hợp đầu vào.
+- Cần làm tiếp: lúc phát hành kiểm tra kết quả push và GitHub Actions/Pages; sau triển khai kiểm tra chỉ đọc trang sự kiện, danh sách hồ sơ và mở tệp trong tài khoản Admin được phép. Không tạo tính năng mới hoặc dữ liệu thử trên production.
