@@ -1,0 +1,50 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {fileURLToPath} from 'node:url';
+import * as XLSX from 'xlsx';
+import JSZip from 'jszip';
+import {createLocalSupabase,LOCAL_API,TEST_PASSWORD} from './helpers/local-supabase.mjs';
+import {seedAdminReviewQa} from '../scripts/seed-admin-review-qa.mjs';
+
+test('admin edits both intake sources with preserved originals, evidence, concurrency, RLS and grouped readable XLSX',{timeout:60000},async()=>{
+ const qa=await createLocalSupabase();const id=await seedAdminReviewQa(qa),originalFetch=globalThis.fetch;globalThis.fetch=qa.fetch;
+ const server=await createServer({configFile:false,envDir:false,root:fileURLToPath(new URL('../frontend',import.meta.url)),cacheDir:fileURLToPath(new URL('../node_modules/.vite-admin-edit-tests',import.meta.url)),optimizeDeps:{noDiscovery:true,include:[]},esbuild:{jsx:'automatic'},server:{middlewareMode:true,hmr:false},appType:'custom',define:{'import.meta.env.VITE_SUPABASE_URL':JSON.stringify(LOCAL_API),'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY':JSON.stringify('local-public-test-key')}});
+ let db;
+ try{
+  ({database:db}=await server.ssrLoadModule('/src/integrations/supabase/client.ts'));
+  const {loadForumIntake}=await server.ssrLoadModule('/src/services/forum-intake.service.ts');
+  const {editIntake,uploadIntakeEvidence,intakeChanges}=await server.ssrLoadModule('/src/services/intake-admin.service.ts');
+  const {intakeField,intakeWorkbook,searchIntake}=await server.ssrLoadModule('/src/lib/intake-export.ts');
+  const login=async email=>{await db().auth.signOut();const {error}=await db().auth.signInWithPassword({email,password:TEST_PASSWORD});assert.equal(error,null);};
+  await login('admin@local.invalid');const event={id,title:'[QA] Diễn đàn 2026'},initial=await loadForumIntake(event),modern=initial.find(s=>s.anonymous_code==='QA-HS-001'),legacy=initial.find(s=>s.source==='forum');
+  const before=(await qa.sql('select * from event_submissions where id=$1',[modern.id])).rows[0],beforeLegacy=(await qa.sql('select * from forum_applications where id=$1',[legacy.id])).rows[0];
+  const adminId=qa.users.get('admin@local.invalid').id,pdf=new File(['%PDF-1.4\nnew admin evidence'],'bo-sung.pdf',{type:'application/pdf'});
+  await login('owner@local.invalid');await assert.rejects(()=>editIntake(modern,modern.answers,[],'Không có quyền Admin'));await login('other@local.invalid');await assert.rejects(()=>uploadIntakeEvidence(modern,id,adminId,pdf));
+  await login('admin@local.invalid');const file=await uploadIntakeEvidence(modern,id,adminId,pdf);
+  await editIntake(modern,{...modern.answers,research_summary:'Bổ sung kết quả của nhóm',extended_abstract:file},[],'Bổ sung theo email nhóm');
+  const after=(await qa.sql('select * from event_submissions where id=$1',[modern.id])).rows[0];
+  for(const k of ['id','user_id','event_id','anonymous_code','submitted_at','status','form_snapshot'])assert.deepEqual(after[k],before[k],k+' remains stable');
+  assert.equal(after.answers.research_summary,'Bổ sung kết quả của nhóm');assert.ok(qa.files.has('event-submission-files/'+modern.answers.extended_abstract.path));
+  const changes=await intakeChanges(modern);assert.equal(changes.length,1);const audit=(await qa.sql('select * from intake_admin_changes where submission_id=$1',[modern.id])).rows[0];assert.deepEqual(audit.before_data.answers,before.answers);assert.equal(audit.actor_id,adminId);
+  await assert.rejects(()=>editIntake(modern,{...modern.answers,research_summary:'Stale overwrites'},[],'Không được ghi đè'),e=>/Hồ sơ đã thay đổi/.test(e.message));
+  const fresh=(await loadForumIntake(event)).find(s=>s.id===modern.id);
+  await assert.rejects(()=>editIntake(fresh,{...fresh.answers,participation_pledge:false},[],'Không đổi cam kết'),e=>/cam kết/.test(e.message));
+  await assert.rejects(()=>editIntake(fresh,{...fresh.answers,extended_abstract:{path:'other/event/private.pdf',name:'bad.pdf'}},[],'Không lấy tệp nhóm khác'),e=>/Tệp không thuộc/.test(e.message));
+  const oldFile=await uploadIntakeEvidence(legacy,id,adminId,pdf);
+  await editIntake(legacy,{...legacy.answers,project_title:'Đề tài cũ đã sửa',extended_abstract:oldFile},[{path:oldFile.path.slice(14),name:oldFile.name,kind:'abstract',member_id:''}],'Bổ sung tóm tắt nhóm cũ');
+  const oldAfter=(await qa.sql('select * from forum_applications where id=$1',[legacy.id])).rows[0];assert.equal(oldAfter.payload.title,'Đề tài cũ đã sửa');assert.equal(oldAfter.code,beforeLegacy.code);assert.deepEqual(oldAfter.submitted_at,beforeLegacy.submitted_at);assert.equal((await qa.sql('select count(*)::int as n from forum_documents where application_id=$1',[legacy.id])).rows[0].n,2,'original evidence is not deleted');
+  const current=await loadForumIntake(event);assert.equal(current.length,3);assert.equal(current.find(s=>s.source==='forum').answers.extended_abstract.name,'bo-sung.pdf');
+  assert.equal(intakeField(modern),'Khoa học dữ liệu');assert.ok(searchIntake(legacy,'sinh vien qa nguon goc'));assert.equal(searchIntake(modern,'không tồn tại'),false);
+  const beforeExport=JSON.stringify(current),blob=await intakeWorkbook(current),bytes=await blob.arrayBuffer(),book=XLSX.read(bytes,{type:'array',cellStyles:true});assert.equal(book.SheetNames.length,3);assert.equal(XLSX.utils.sheet_to_json(book.Sheets['Danh sách'],{header:1}).length,4);
+  const detail=book.Sheets[book.SheetNames.find(n=>n!=='Danh sách'&&n!=='Chưa phân loại')];assert.equal(detail.A2.v,'THÔNG TIN CÁ NHÂN / NHÓM');assert.equal(detail.B2.v,'GIỚI THIỆU ĐỀ TÀI');assert.equal(detail.C2.v,'CÂU HỎI GỬI HỘI ĐỒNG');assert.ok(detail['!merges'].length>=3);assert.notEqual(book.SheetNames[0],'Danh sách');
+  const personalText=XLSX.utils.sheet_to_json(detail,{header:1}).map(row=>row[0]||'').join('\n');for(const label of ['Ngày sinh:','Giới tính:','Dân tộc:','Đơn vị đề cử:','Đơn vị công tác:','Trình độ học vấn:','Học hàm/chức danh khoa học:','Ngoại ngữ:','Đoàn thể chính trị:','Năng khiếu:','ĐT:','Email:','Website/Facebook:','Link file công văn đề cử:','Link video giới thiệu bản thân:'])assert.ok(personalText.includes(label),label+' is present in the exported template');assert.ok(!personalText.includes('student_id:'));assert.ok(!personalText.includes('qa-member'));
+  const zip=await JSZip.loadAsync(bytes);assert.match(await zip.file('xl/styles.xml').async('string'),/wrapText="1"/);assert.equal(JSON.stringify(current),beforeExport);
+  const long={...fresh,answers:{...fresh.answers,research_summary:'Nội dung có dấu và emoji 🌱. '.repeat(1800)}};
+  const longBook=XLSX.read(await (await intakeWorkbook([long])).arrayBuffer(),{type:'array'}),longSheet=longBook.Sheets[longBook.SheetNames.find(n=>n!=='Danh sách')];
+  const longText=XLSX.utils.sheet_to_json(longSheet,{header:1}).map(row=>row[1]||'').join('');assert.ok(longText.replace(/\n/g,'').includes(long.answers.research_summary));
+  for(const sheetName of book.SheetNames)assert.ok(sheetName.length<=31&&!/[\\/*?:\[\]]/.test(sheetName));
+  const formula={...fresh,answers:{...fresh.answers,project_title:'=HYPERLINK("https://bad.invalid")'}};const formulaBook=XLSX.read(await (await intakeWorkbook([formula])).arrayBuffer(),{type:'array'});assert.equal(formulaBook.Sheets['Danh sách'].C2.t,'s');assert.equal(formulaBook.Sheets['Danh sách'].C2.f,undefined);
+  await login('other@local.invalid');assert.equal((await intakeChanges(modern)).length,0);await assert.rejects(()=>editIntake(fresh,fresh.answers,[],'Không có quyền người khác'));
+ }finally{await db?.().auth.stopAutoRefresh();await server.close();globalThis.fetch=originalFetch;await qa.close();}
+});

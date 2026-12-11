@@ -261,13 +261,19 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    await user.click(screen.getByLabelText('Tôi xác nhận thông tin đăng ký chính xác.'));await user.click(screen.getByRole('button',{name:'Gửi đăng ký tham gia'}));
    await screen.findByText(/Bạn đang trong danh sách chờ/);
    await logout();await login('admin@local.invalid');await route('/admin/su-kien/'+id+'/dang-ky');await heading('Câu trả lời đăng ký');
-   await screen.findByText('2 hồ sơ');await user.click(screen.getByRole('button',{name:/Xuất bảng ánh xạ CSV/}));assert.ok(downloads.some(d=>d.name.includes('anh-xa-ma-an-danh-')));
+   await screen.findByText('2 hồ sơ');assert.equal(screen.queryByRole('button',{name:/CSV/}),null);assert.equal(screen.queryByRole('button',{name:/^Bảng tổng hợp/}),null);
    const answersBefore=JSON.stringify((await qa.sql('select answers from event_submissions where event_id=$1 order by id',[id])).rows);
    const submissionRow=screen.getByText('Người đăng ký QA').closest('tr');await user.click(within(submissionRow).getByRole('button',{name:'Xem hồ sơ'}));
    await screen.findByLabelText('Biểu mẫu đã nộp');assert.ok(screen.getByText('Người đăng ký QA'));assert.ok(screen.getByText('0900000000'));assert.equal(document.querySelector('.submission-answer'),null);
    assert.equal(JSON.stringify((await qa.sql('select answers from event_submissions where event_id=$1 order by id',[id])).rows),answersBefore,'viewing the full submitted form is read-only');
+   await user.click(screen.getByRole('button',{name:'Chỉnh sửa hồ sơ / bổ sung giấy tờ'}));await screen.findByRole('form',{name:'Chỉnh sửa hồ sơ đăng ký'});
+   await fill('Số điện thoại','0900000022');await fill('Lý do chỉnh sửa / bổ sung','Cập nhật liên hệ theo email của nhóm');await user.click(screen.getByRole('button',{name:'Lưu chỉnh sửa'}));
+   await screen.findByLabelText('Biểu mẫu đã nộp');await screen.findByText('0900000022');await screen.findByText('Cập nhật liên hệ theo email của nhóm');
    await user.click(screen.getByRole('button',{name:'← Danh sách hồ sơ'}));await screen.findByText('2 hồ sơ');
-   await user.click(screen.getByRole('button',{name:'ZIP hồ sơ hành chính'}));await waitFor(()=>assert.ok(downloads.some(d=>d.name==='ho-so-hanh-chinh-'+id+'.zip')));await route('/admin/nguoi-dung');await heading('Quản lý người dùng');await screen.findByText('Đơn vị hồ sơ QA');
+   await fill('Tìm hồ sơ','Người đăng ký QA');await screen.findByText('1 hồ sơ');assert.equal(screen.queryByText('Người chờ QA'),null);
+   await user.click(screen.getByRole('button',{name:'Tải bảng tổng hợp'}));await waitFor(()=>assert.ok(downloads.some(d=>/^Bảng tổng hợp \d{2}_\d{2}_\d{4} \d{2}-\d{2}-\d{2}\.xlsx$/.test(d.name))));assert.equal(screen.queryByRole('group',{name:'Chọn nội dung tải về'}),null);
+   await user.click(screen.getByRole('button',{name:'Xóa bộ lọc'}));await screen.findByText('2 hồ sơ');
+   await user.click(screen.getByRole('button',{name:'Tùy chọn tải tài liệu'}));await user.click(screen.getByRole('button',{name:/^Hồ sơ đầy đủ/}));await waitFor(()=>assert.ok(downloads.some(d=>/^Hồ sơ đầy đủ \d{2}_\d{2}_\d{4} \d{2}-\d{2}-\d{2}\.zip$/.test(d.name))));await route('/admin/nguoi-dung');await heading('Quản lý người dùng');await screen.findByText('Đơn vị hồ sơ QA');
   });
   await scenario('forum form UI: continuous layout, full rules fields and saved answers retained',async()=>{
    await logout();await login('admin@local.invalid');
@@ -291,8 +297,8 @@ test('local UI → application services → isolated SQL/RLS workflows',{timeout
    const ownerId=qa.users.get('owner@local.invalid').id;const file=await content.uploadForumFile(ownerId,id,pdf());await qa.sql('update event_submissions set answers=$2 where event_id=$1',[id,{...answers,extended_abstract:file}]);
    await logout();await login('admin@local.invalid');await route('/admin/su-kien/'+id+'/dang-ky');await heading('Hồ sơ Diễn đàn');await screen.findByText('QA-KEEP-FIELDS');
    const workspace=screen.getByRole('navigation',{name:'Quản lý sự kiện đang chọn'});assert.ok(within(workspace).getByRole('link',{name:'Hồ sơ Diễn đàn',exact:true}));
-   await user.click(screen.getByRole('button',{name:'ZIP phản biện ẩn danh'}));await waitFor(()=>assert.ok(downloads.some(d=>d.name==='phan-bien-an-danh-'+id+'.zip')));
-   const zipDownload=downloads.find(d=>d.name==='phan-bien-an-danh-'+id+'.zip');const zipBytes=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsArrayBuffer(blobs.get(zipDownload.url));});const zipText=new TextDecoder().decode(zipBytes);assert.ok(zipText.includes('QA-KEEP-FIELDS/QA-KEEP-FIELDS-tai-lieu-phan-bien-1.pdf'));assert.ok(!zipText.includes('anh-xa-ma-an-danh.csv'));assert.ok(!zipText.includes('hanh-chinh/'));
+   await user.click(screen.getByRole('button',{name:'Tùy chọn tải tài liệu'}));await user.click(screen.getByRole('button',{name:/^Tài liệu gửi Hội đồng/}));await waitFor(()=>assert.ok(downloads.some(d=>/^Tài liệu gửi Hội đồng \d{2}_\d{2}_\d{4} \d{2}-\d{2}-\d{2}\.zip$/.test(d.name))));
+   const zipDownload=downloads.find(d=>/^Tài liệu gửi Hội đồng \d{2}_\d{2}_\d{4} \d{2}-\d{2}-\d{2}\.zip$/.test(d.name));const zipBytes=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsArrayBuffer(blobs.get(zipDownload.url));});const zipText=new TextDecoder().decode(zipBytes);assert.ok(zipText.includes('QA-KEEP-FIELDS/QA-KEEP-FIELDS-tai-lieu-phan-bien-1.pdf'));assert.ok(!zipText.includes('anh-xa-ma-an-danh.csv'));assert.ok(!zipText.includes('hanh-chinh/'));
 
   });
   await scenario('account lock: existing JWT cannot bypass the locked profile',async()=>{

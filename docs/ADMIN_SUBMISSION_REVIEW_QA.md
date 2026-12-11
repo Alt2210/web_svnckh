@@ -1,6 +1,6 @@
 # Xem hồ sơ Admin và tệp đính kèm — local QA
 
-Chỉ sửa local, chưa commit/push, chưa triển khai. Không đọc `.env` hay kết nối Supabase thật khi chạy `dev:qa`. Hồ sơ mẫu nằm trong bộ nhớ và được tạo lại khi khởi động. Mọi file thí sinh thật giữ nguyên.
+Hướng dẫn kiểm thử các chức năng quản trị hồ sơ. Khi chạy `dev:qa`, hệ thống không đọc `.env` hay kết nối Supabase thật. Hồ sơ QA nằm trong bộ nhớ và được nạp lại khi khởi động; mọi thao tác thử không ghi vào dữ liệu nguồn.
 
 ## Chạy và đăng nhập
 
@@ -28,6 +28,25 @@ npm.cmd run dev:qa -- --port=5190 --api-port=54330 --snapshot=../.local-backups/
 - Đã đối chiếu số dòng các bảng, checksum SHA-256 của 40 tệp, câu trả lời gốc, đăng nhập Admin và quyền chặn tài khoản QA không liên quan. Không sao chép hàng đợi mail, lịch sử audit hệ thống hay quyền Admin của người dùng thật.
 - [ ] Test mở cả hồ sơ mới và cũ; xem ảnh/PDF/Word; tải ZIP và đối chiếu 6 hồ sơ với danh sách.
 - [ ] Test thay đổi trạng thái trên bản sao rồi khởi động lại; xác nhận website thật không bị ảnh hưởng.
+
+## Bổ sung ngày 11/12 — sửa hồ sơ, lọc lĩnh vực và Excel
+
+- Trong danh sách, chọn **Lĩnh vực** và tìm theo mã/đề tài/tên/email. Mỗi lựa chọn có số lượng; **Xóa bộ lọc** để quay lại toàn bộ. Lĩnh vực lấy từ câu trả lời đã nộp, không đổi phân loại gốc.
+- Mở hồ sơ → **Chỉnh sửa hồ sơ / bổ sung giấy tờ**. Sửa thông tin hoặc chọn tệp thay thế, ghi **Lý do chỉnh sửa / bổ sung**, rồi lưu. Mã, ngày nộp, trạng thái, snapshot câu hỏi và tệp cũ giữ nguyên. Cam kết chỉ đọc. Hồ sơ thay đổi ở phiên khác sẽ bị chặn ghi đè và yêu cầu tải lại.
+- Dưới bản xem có **Lịch sử Admin chỉnh sửa**. Database lưu nội dung trước/sau và người thực hiện; lịch sử chỉ Admin đang hoạt động được đọc.
+- Nút chính **Tải bảng tổng hợp** tải ngay Excel, không cần chọn thêm. Mũi tên nhỏ bên cạnh mở **Hồ sơ đầy đủ** và **Tài liệu gửi Hội đồng**. Không có nút CSV riêng. Các lựa chọn áp dụng đúng danh sách đang lọc.
+- Bảng danh sách dành đủ độ rộng cho lĩnh vực, ngày nộp và thao tác; tiêu đề cột và nút Xem hồ sơ không tách dòng. Tên đề tài/thành viên quá dài rút gọn trên danh sách, rê chuột để xem đủ hoặc mở hồ sơ. Màn hình nhỏ dùng cuộn ngang.
+- Cột Hồ sơ cố định ở mép phải khi cuộn ngang; bảng giảm chiều rộng tối thiểu để đủ năm cột trên desktop. Không xóa cột hay nút Xem hồ sơ.
+- Tên file dùng nội dung tải về và giờ Việt Nam: `Bảng tổng hợp DD_MM_YYYY HH-MM-SS.xlsx`, `Hồ sơ đầy đủ DD_MM_YYYY HH-MM-SS.zip`, `Tài liệu gửi Hội đồng DD_MM_YYYY HH-MM-SS.zip`. Dùng dấu gạch ngang ở phần giờ vì Windows không cho dấu hai chấm trong tên file. Tên các tệp gốc do người nộp tải lên không đổi.
+- Excel mở ngay trang ba cột **Thông tin cá nhân / nhóm – Giới thiệu đề tài – Câu hỏi gửi Hội đồng**, theo từng lĩnh vực; trang `Danh sách` đặt cuối. Mỗi hồ sơ có dải tiêu đề vàng, khung bảng, tiêu đề cột đen trên nền trắng theo mẫu. Phần cá nhân có các nhãn trong ảnh: ngày sinh, giới tính, dân tộc, đơn vị đề cử/công tác, học vấn, học hàm/chức danh, ngoại ngữ, đoàn thể, năng khiếu, điện thoại/email, website/Facebook, công văn đề cử, video. Kèm thông tin sinh viên thực tế đã thu. Trường chưa thu thập để trống, không suy đoán và không hiển thị mã kỹ thuật/UUID.
+- Có nhãn tính mới/đóng góp khoa học và thành tích khoa học công nghệ trong phần tương ứng, để trống nếu hồ sơ không có. Nội dung dài chia nhiều hàng để không mất dữ liệu; chuỗi bắt đầu bằng `=` là văn bản, không chạy công thức.
+- Hồ sơ đầy đủ giữ thông tin gốc và tệp đính kèm; tài liệu gửi Hội đồng giữ gói ẩn danh hiện có. Các bảng xuất có dữ liệu cá nhân, phục vụ nội bộ BTC.
+- [ ] Sửa thử một thông tin và bổ sung PDF trên từng nguồn hồ sơ cũ/mới; xem lại tệp mới, lịch sử và tệp gốc vẫn tồn tại.
+- [ ] Mở cùng hồ sơ ở hai tab: lưu tab thứ nhất, tab thứ hai phải báo xung đột thay vì ghi đè.
+- [ ] Chọn lĩnh vực, tìm thành viên, xuất Excel và đối chiếu đúng số hồ sơ; mở file bằng Excel/LibreOffice kiểm tra ba cột.
+- [ ] Khởi động lại QA để nạp lại bản sao ban đầu; website thật giữ nguyên dữ liệu nguồn.
+
+Migration `202612110013_admin_intake_edits.sql` đã được áp dụng trước giao diện khi phát hành ngày 11/12/2026. Trước đó đã sao lưu ngoài Git và kiểm tra trong cùng giao dịch rằng mọi hàng nghiệp vụ/metadata Storage cũ không thay đổi. Không chạy nghiệp vụ sửa hồ sơ thật chỉ để test; dùng QA và bản sao riêng cho các tình huống kiểm thử.
 
 ## Checklist thử nghiệm
 

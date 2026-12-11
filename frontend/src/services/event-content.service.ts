@@ -6,7 +6,7 @@ import type { Article } from './content.service';
 export interface NewsPost { id: string; title: string; category: string; summary: string; body: string; cover_path: string; status: 'draft'|'published'; is_featured: boolean; published_at: string|null; created_at: string }
 export interface ContentDocument { id: string; path: string; file_name: string; created_at: string }
 export interface FormField { id: string; label: string; type: 'text'|'textarea'|'select'|'radio'|'checkboxes'|'file'|'team_members'|'consent'; required: boolean; section?: string; options?: string[]; accept?: string; max_size_mb?: number; anonymous?: boolean }
-export interface ForumSubmission { id: string; anonymous_code: string; user_id: string; answers: Record<string, unknown>; form_snapshot:FormField[]; status: string; submitted_at: string }
+export interface ForumSubmission { id: string; anonymous_code: string; user_id: string; answers: Record<string, unknown>; form_snapshot:FormField[]; status: string; submitted_at: string; updated_at?:string; event_id?:string }
 export interface EventHighlight {event_id:string;position:number}
 export interface ContentFeed { events: NetworkEvent[]; news: NewsPost[]; articles: Article[]; highlights?:EventHighlight[]; schemaPending: boolean }
 

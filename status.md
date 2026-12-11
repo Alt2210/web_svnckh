@@ -342,3 +342,29 @@ git diff --check
 - Phát hành: người dùng đã chọn `main`, mốc 00:00 ngày 11/12/2026 +07:00. Chuẩn bị một commit cố định; tác vụ Windows chỉ đẩy commit đó, không force push, dừng nếu `origin/main` đã thay đổi. Thông tin lịch và kết quả được lưu riêng trong `.local-backups` ngoài repository. Máy cần hoạt động và có mạng; lịch không đồng nghĩa đã triển khai thành công.
 - Lỗi/giới hạn: chưa có bằng chứng kiểm tra trực quan bằng Chrome cho bản này; UI được kiểm thử qua React/JSDOM. Định dạng chưa hỗ trợ và giới hạn 25 MB giữ như tài liệu QA. Không gửi email thật khi kiểm thử; SMTP chấp nhận thư không chứng minh Gmail đã đưa vào Inbox. Không cam kết bao phủ mọi tổ hợp đầu vào.
 - Cần làm tiếp: lúc phát hành kiểm tra kết quả push và GitHub Actions/Pages; sau triển khai kiểm tra chỉ đọc trang sự kiện, danh sách hồ sơ và mở tệp trong tài khoản Admin được phép. Không tạo tính năng mới hoặc dữ liệu thử trên production.
+
+## Local QA 11/12/2026 — Admin bổ sung giấy tờ, lĩnh vực, Excel
+
+- Goal: Admin hỗ trợ chỉnh thông tin và giấy tờ; phân nhóm theo lĩnh vực; xuất bảng ba cột theo mẫu người dùng.
+- Missions: RPC chỉ Admin, khóa phiên bản chống ghi đè, audit trước/sau và upload đúng chủ hồ sơ; hỗ trợ nguồn sự kiện và Diễn đàn cũ, giữ mã/ngày nộp/trạng thái/cam kết/tệp cũ. Lọc lĩnh vực, tìm kiếm và XLSX có trang danh sách, từng lĩnh vực, ba cột; xuất theo bộ lọc.
+- Các file liên quan: `AdminIntakeEditor.tsx`, `EventSubmissionsPage.tsx`, `services/intake-admin.service.ts`, `services/forum-intake.service.ts`, `lib/intake-export.ts`, `lib/styled-xlsx.ts`, migration `202612110013_admin_intake_edits.sql`; type hồ sơ, helper SQL QA, `tests/admin-intake-edit.test.mjs`, kiểm thử UI và tài liệu QA.
+- Trạng thái: chỉ local QA với bản sao thật lưu riêng. `npm test` đạt 83/83, `npm run build:pages` đạt, đối chiếu bản sao 6 hồ sơ và 40 tệp đạt. Không thêm dependency xuất Excel; thư viện thử có cảnh báo đã được gỡ. Không commit/push, không migrate hoặc sửa dữ liệu production cho phần bổ sung này.
+- Lỗi/giới hạn: giao diện mới cần migration 013 trước khi triển khai production. Cam kết không được Admin xác nhận thay. Giấy tờ tối đa 10 MB, theo định dạng trường. Chưa xác nhận bố cục bằng Excel/LibreOffice desktop; XLSX đã đọc lại bằng SheetJS để kiểm tra sheet/dòng, gộp ô, Unicode, nội dung dài, xuống dòng và chuỗi công thức dạng văn bản.
+- Cần làm tiếp: người dùng test bổ sung PDF/ảnh, hai tab ghi đè, lọc/search đúng số hồ sơ và xem ba cột trong Excel. Chỉ kiểm tra các phần vừa có; chưa phát hành trước khi test local.
+
+### Điều chỉnh theo ảnh mẫu Excel và tối giản tải hồ sơ
+
+- Mẫu Excel mở trang ba cột theo lĩnh vực trước, danh sách chung sau. Bổ sung đủ nhãn thông tin cá nhân theo ảnh, giữ trường sinh viên đã thu, để trống thông tin chưa có; không xuất mã thuộc tính thô/UUID vào cột cá nhân. Nền trắng, chữ tiêu đề đen và dải hồ sơ vàng.
+- Giao diện có một nút Tải hồ sơ, mở ba lựa chọn theo mục đích: Bảng tổng hợp, Hồ sơ đầy đủ, Tài liệu gửi Hội đồng. Bỏ nút CSV riêng và các tên ZIP kỹ thuật trên thanh thao tác; giữ bộ lọc và chức năng tải cũ tương ứng.
+- Kiểm tra: bài tích hợp sửa hồ sơ/XLSX đạt, kiểm thử UI chọn tải/đóng lựa chọn/lọc và gói Hội đồng đạt (5 đạt, 15 kịch bản ngoài nhóm được bỏ qua có chủ đích), build Pages đạt. Dữ liệu nguồn không đổi, chưa push hoặc migrate production.
+- Cần test tiếp: mở Excel desktop kiểm tra các nhãn, trang đầu và ngắt dòng; dùng nút Tải hồ sơ khi có bộ lọc. Không thêm chức năng mới.
+
+## Phát hành Admin ngày 11/12/2026 theo yêu cầu đẩy main
+
+- Goal: đưa chỉnh sửa/bổ sung hồ sơ Admin, lọc lĩnh vực, mẫu Excel và bố cục đã test lên website thật.
+- Missions: kiểm thử toàn bộ, sao lưu schema/dữ liệu nghiệp vụ và Storage metadata, áp dụng migration cộng thêm, push đúng các file tính năng và kiểm tra GitHub Actions/Pages.
+- Các file liên quan: migration 013, AdminIntakeEditor, ApplicationAdminPage, EventSubmissionsPage, intake-admin service, intake-export/styled-xlsx/intake-download-name, stylesheet và các kiểm thử/tài liệu QA.
+- Kiểm thử: 84/84 đạt (35 repository, 15 frontend, 34 backend), build Pages đạt. Đã sửa thông báo duyệt CLB bị mất khi danh sách tải lại; phản hồi được giữ ở trang cha. Tên file kiểm tra đúng giờ Việt Nam qua 00:00, ba loại có tên riêng và dấu giờ hợp lệ trên Windows.
+- Migration: đã áp dụng 013 trên production sau backup riêng. Giao dịch xác nhận tất cả hàng public/Storage hiện có không đổi; có RPC và hai policy upload chỉ Admin, RLS cho lịch sử. Sau áp dụng vẫn 24 event_submissions, 9 forum_applications, 218 storage objects; lịch sử sửa Admin ban đầu trống. Không chỉnh hồ sơ, không xóa/di chuyển tệp hoặc đổi hạn đăng ký trong quá trình phát hành.
+- Trạng thái code: chuẩn bị commit/push main sau khi migration thành công. Không stage `.env`, bản sao dữ liệu, thư mục supabase không thuộc thay đổi này hoặc tài liệu người dùng chưa theo dõi.
+- Cần làm tiếp: theo dõi build/deploy của commit phát hành; kiểm tra chỉ đọc asset giao diện mới sau triển khai. Kiểm tra trực quan Excel desktop và cột Hồ sơ trên thiết bị thật. Không tạo dữ liệu thử hoặc gửi email thật trên production.
