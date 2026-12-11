@@ -368,3 +368,18 @@ git diff --check
 - Migration: đã áp dụng 013 trên production sau backup riêng. Giao dịch xác nhận tất cả hàng public/Storage hiện có không đổi; có RPC và hai policy upload chỉ Admin, RLS cho lịch sử. Sau áp dụng vẫn 24 event_submissions, 9 forum_applications, 218 storage objects; lịch sử sửa Admin ban đầu trống. Không chỉnh hồ sơ, không xóa/di chuyển tệp hoặc đổi hạn đăng ký trong quá trình phát hành.
 - Trạng thái code: chuẩn bị commit/push main sau khi migration thành công. Không stage `.env`, bản sao dữ liệu, thư mục supabase không thuộc thay đổi này hoặc tài liệu người dùng chưa theo dõi.
 - Cần làm tiếp: theo dõi build/deploy của commit phát hành; kiểm tra chỉ đọc asset giao diện mới sau triển khai. Kiểm tra trực quan Excel desktop và cột Hồ sơ trên thiết bị thật. Không tạo dữ liệu thử hoặc gửi email thật trên production.
+
+## Local QA — chỉnh Excel theo phản hồi ảnh sau phát hành
+
+- Goal: chỉ hiển thị thông tin đã đăng ký, bỏ các mục trống và khắc phục cột bị chia thành nhiều mảnh.
+- Missions: bỏ nhãn không có câu trả lời, bỏ phần tự thêm về tính mới và thành tích; giữ nguyên đoạn văn gốc, tự xuống dòng bằng định dạng ô, gộp dọc ô dài và căn cùng hàng cho ba cột. Tách tiếp chỉ khi vượt giới hạn ký tự của ô Excel.
+- Các file liên quan: `frontend/src/lib/intake-export.ts`, `frontend/src/lib/styled-xlsx.ts`, `tests/admin-intake-edit.test.mjs`, tài liệu QA.
+- Trạng thái: chỉ local; kiểm thử xuất XLSX đạt, build Pages đạt. Đối chiếu bản sao 6 hồ sơ thật: đoạn giới thiệu/câu hỏi nằm nguyên trong ô, không thêm mục ngoài hồ sơ, dữ liệu nguồn và bản sao không đổi. Chưa commit/push; không migration hay ghi production.
+- Cần test tiếp: tải lại Excel từ QA, mở trong Excel/LibreOffice để kiểm tra ô gộp và xuống dòng ở ba cột. Chỉ kiểm tra phần đã chỉnh.
+
+## Chuẩn bị phát hành phần chỉnh Excel theo ảnh
+
+- Goal: đẩy sửa mục trống và bố cục Excel lên main theo yêu cầu người dùng.
+- Trạng thái kiểm tra: 84/84 kiểm thử chung đạt; build Pages đạt. Ca DOCX dùng thời gian chờ riêng 10 giây khi máy chạy nhiều kiểm thử, vẫn kiểm tra nội dung và chức năng phóng to. Đối chiếu 6 hồ sơ trong bản sao riêng đã đạt.
+- Phạm vi commit: bộ xuất Excel, hỗ trợ ô gộp dọc, kiểm thử hồi quy và tài liệu. Không migration, không ghi dữ liệu production, không đổi tệp gốc. Loại trừ các file riêng chưa theo dõi và thay đổi App.tsx ngoài phạm vi.
+- Cần làm tiếp: theo dõi Actions của commit phát hành, kiểm tra asset công khai và tải lại Excel từ website sau deploy. Không tạo thêm dữ liệu thử.
